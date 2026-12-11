@@ -66,7 +66,6 @@
     </nav>
 
     <section id="panel-discover" class="discover-stack" role="tabpanel" aria-labelledby="tab-discover">
-      <!-- ส่วนข้อมูลส่วนตัวอยู่ด้านบนสุดก่อนแสดงไอเดีย -->
       <section class="panel profile-top-panel" aria-labelledby="profile-top-heading">
         <div class="panel-header-compact">
           <div>
@@ -93,21 +92,7 @@
           </div>
 
           <div class="form-field">
-            <label for="profile-track">สายงานหรือแนวทางที่นำไปใช้</label>
-            <select id="profile-track" required>
-              <option value="general">ภาพรวมหลากหลายสายงาน</option>
-              <option value="frontend">Frontend (UI / เว็บหน้าบ้าน)</option>
-              <option value="backend">Backend / API &amp; Database</option>
-              <option value="fullstack">Full-Stack (หน้าบ้าน + หลังบ้าน)</option>
-              <option value="python">Python &amp; ระบบอัตโนมัติ</option>
-              <option value="data">Data / วิเคราะห์ข้อมูล</option>
-              <option value="ai">AI / Machine Learning</option>
-              <option value="gamedev">Game Dev (Roblox Studio)</option>
-            </select>
-          </div>
-
-          <div class="form-field">
-            <label for="profile-level">ระดับประสบการณ์ของคุณ (เพื่อจัดโจทย์ให้พัฒนาต่อได้)</label>
+            <label for="profile-level">ระดับประสบการณ์ของคุณ</label>
             <select id="profile-level" required>
               <option value="1">1. Beginner (ผู้เริ่มต้น / มือใหม่)</option>
               <option value="2">2. Junior Developer (ระดับเริ่มต้นทำงาน)</option>
@@ -116,23 +101,71 @@
             </select>
           </div>
 
-          <div class="form-field">
-            <label for="profile-skills">ทักษะหรือหัวข้อที่มี / อยากฝึก (กรอกเอง)</label>
+          <div class="form-field form-field-wide">
+            <label for="profile-track">สายงานหรือแนวทางที่นำไปใช้ (เลือกที่แนะนำ หรือเลือก 'เขียนสายงานเอง')</label>
+            <select id="profile-track" required>
+              <option value="general">ภาพรวมหลากหลายสายงาน</option>
+              <option value="frontend">Frontend (UI / เว็บหน้าบ้าน)</option>
+              <option value="backend">Backend / API &amp; Database</option>
+              <option value="fullstack">Full-Stack (หน้าบ้าน + หลังบ้าน)</option>
+              <option value="python">Python &amp; ระบบอัตโนมัติ</option>
+              <option value="data">Data / วิเคราะห์ข้อมูล</option>
+              <option value="ai">AI / Machine Learning</option>
+              <option value="gamedev">Game Dev (พัฒนาเกมครบวงจร / Roblox / Web / Godot / Unity)</option>
+              <option value="custom">อื่น ๆ (ระบุสายงานด้วยตัวเอง)</option>
+            </select>
+          </div>
+
+          <div id="custom-track-field" class="form-field form-field-wide" hidden>
+            <label for="profile-custom-track">ระบุสายงานหรือแนวทางของคุณเอง</label>
             <input
-              id="profile-skills"
+              id="profile-custom-track"
               type="text"
-              required
-              placeholder="เช่น HTML, CSS, React, Python, MySQL, Git, Luau"
+              placeholder="เช่น สร้างเกม 2D ด้วย Godot, ทำระบบร้านค้า E-Commerce, DevOps, API"
             />
           </div>
 
           <div class="form-field form-field-wide">
-            <label for="profile-custom-goal">รายละเอียดสายงานเพิ่มเติม (ถ้ามี)</label>
+            <span class="field-label">ทักษะหรือหัวข้อที่มี / อยากฝึก (ติ๊กเลือกได้ และเพิ่มเองด้านล่าง)</span>
+            <div id="skill-checkbox-grid" class="skill-checkbox-grid" role="group" aria-label="เลือกทักษะที่ต้องการ">
+              <label class="skill-chip"><input type="checkbox" value="HTML" /><span>HTML</span></label>
+              <label class="skill-chip"><input type="checkbox" value="CSS" /><span>CSS</span></label>
+              <label class="skill-chip"><input type="checkbox" value="JavaScript" /><span>JavaScript</span></label>
+              <label class="skill-chip"><input type="checkbox" value="TypeScript" /><span>TypeScript</span></label>
+              <label class="skill-chip"><input type="checkbox" value="React" /><span>React</span></label>
+              <label class="skill-chip"><input type="checkbox" value="Vue" /><span>Vue</span></label>
+              <label class="skill-chip"><input type="checkbox" value="Node.js" /><span>Node.js</span></label>
+              <label class="skill-chip"><input type="checkbox" value="Python" /><span>Python</span></label>
+              <label class="skill-chip"><input type="checkbox" value="MySQL" /><span>MySQL / SQL</span></label>
+              <label class="skill-chip"><input type="checkbox" value="Go" /><span>Go</span></label>
+              <label class="skill-chip"><input type="checkbox" value="C#" /><span>C#</span></label>
+              <label class="skill-chip"><input type="checkbox" value="Java" /><span>Java</span></label>
+              <label class="skill-chip"><input type="checkbox" value="PHP" /><span>PHP</span></label>
+              <label class="skill-chip"><input type="checkbox" value="C++" /><span>C++</span></label>
+              <label class="skill-chip"><input type="checkbox" value="Luau" /><span>Luau (Roblox)</span></label>
+              <label class="skill-chip"><input type="checkbox" value="Godot" /><span>Godot / Unity</span></label>
+              <label class="skill-chip"><input type="checkbox" value="Git" /><span>Git</span></label>
+              <label class="skill-chip"><input type="checkbox" value="Docker" /><span>Docker</span></label>
+              <label class="skill-chip"><input type="checkbox" value="NLP" /><span>AI / ML</span></label>
+            </div>
+          </div>
+
+          <div class="form-field form-field-wide">
+            <label for="profile-skills">รายการทักษะที่เลือกและพิมพ์เพิ่มเอง (ระบบจะซิงก์กับด้านบนอัตโนมัติ)</label>
             <input
-              id="profile-custom-goal"
+              id="profile-skills"
               type="text"
-              placeholder="เช่น อยากทำระบบหลังบ้าน, อยากฝึกสร้างเครื่องมือใช้เอง หรือเกม Roblox"
+              placeholder="ติ๊กเลือกด้านบน หรือพิมพ์ทักษะเพิ่มเติมคั่นด้วยลูกน้ำ เช่น React, MySQL, Git"
             />
+          </div>
+
+          <div class="form-field form-field-wide">
+            <label for="profile-personal-note">ข้อมูลส่วนตัวหรือรายละเอียดเพิ่มเติมของคุณ (เขียนเอง)</label>
+            <textarea
+              id="profile-personal-note"
+              rows="2"
+              placeholder="เช่น มีเวลาช่วงค่ำ อยากฝึกทำโปรเจกต์พอร์ตโฟลิโอ หรืออยากทำเกมหลายแนว"
+            ></textarea>
           </div>
 
           <div class="form-actions-wide">
@@ -143,20 +176,18 @@
         </form>
       </section>
 
-      <!-- กล่องแจ้งให้กรอกข้อมูลส่วนตัวก่อน -->
       <section id="profile-gate-card" class="panel gate-card">
         <h2>กรอกข้อมูลส่วนตัวด้านบนก่อนเริ่มรับไอเดีย</h2>
         <p>
-          เมื่อระบุเวลาที่สะดวก สายงาน ระดับประสบการณ์ และทักษะของคุณแล้วกด <strong>บันทึกข้อมูลส่วนตัว (Save)</strong>
-          ระบบ NextCode จะสุ่มและคัดเลือกไอเดียโปรเจกต์ที่ตรงกับคุณขึ้นมาแสดงด้านล่างนี้ทันที
+          ระบุเวลาที่สะดวก สายงาน ระดับประสบการณ์ และติ๊ก/กรอกทักษะของคุณแล้วกด <strong>บันทึกข้อมูลส่วนตัว (Save)</strong>
+          ระบบ NextCode จะซิงก์ข้อมูลทั้งหมดเพื่อคัดเลือกและสุ่มไอเดียที่ตรงกับคุณที่สุด
         </p>
       </section>
 
-      <!-- ส่วนแสดงไอเดียจาก NextCode (เปิดเมื่อกรอกและ Save ข้อมูลส่วนตัวแล้ว) -->
       <section id="idea-card-section" class="recommendation-card" hidden>
         <div class="rec-header">
           <div>
-            <p class="section-eyebrow">โปรเจกต์ที่ NextCode สุ่มและแนะนำให้คุณ</p>
+            <p class="section-eyebrow">โปรเจกต์ที่ NextCode ซิงก์ข้อมูลและแนะนำให้คุณ</p>
             <h2 id="idea-title">กำลังสุ่มไอเดีย...</h2>
           </div>
           <span id="idea-category" class="badge badge-category">เว็บ</span>
@@ -165,22 +196,19 @@
         <p id="idea-description" class="idea-description"></p>
 
         <div class="reason-box">
-          <strong>แนวคิดเบื้องหลังไอเดียนี้:</strong>
+          <strong>ทำไมจึงเลือกไอเดียนี้ให้คุณ:</strong>
           <span id="idea-reason"></span>
         </div>
 
         <dl class="meta-grid">
-          <div class="meta-item">
-            <dt>เวลาโดยประมาณ</dt>
-            <dd id="idea-time"></dd>
-          </div>
-          <div class="meta-item">
-            <dt>ภาษาโปรแกรมที่ใช้</dt>
-            <dd id="idea-languages" class="tag-list"></dd>
+          <div class="meta-item meta-item-wide">
+            <dt>เวลาโดยประมาณและเหตุผลเทียบกับเวลาของคุณ</dt>
+            <dd id="idea-time" class="time-headline"></dd>
+            <dd id="idea-time-reason" class="time-reason-text"></dd>
           </div>
           <div class="meta-item meta-item-wide">
-            <dt>ทักษะและหัวข้อที่เกี่ยวข้อง</dt>
-            <dd id="idea-skills" class="tag-list"></dd>
+            <dt>ภาษาโปรแกรม ทักษะ และหัวข้อที่ใช้ (กดแต่ละแท็กเพื่อดูคำอธิบาย)</dt>
+            <dd id="idea-tech-stack" class="tag-list"></dd>
           </div>
         </dl>
 
@@ -209,7 +237,7 @@
           <button id="start-btn" type="button" class="btn btn-primary">เริ่มโปรเจกต์นี้</button>
           <button id="complete-btn" type="button" class="btn btn-success">ทำโปรเจกต์นี้เสร็จแล้ว</button>
           <button id="random-btn" type="button" class="btn btn-secondary">สุ่มโปรเจกต์ใหม่</button>
-          <button id="next-btn" type="button" class="btn btn-secondary">เสนอโปรเจกต์ที่เหมาะสม</button>
+          <button id="next-btn" type="button" class="btn btn-secondary">เสนอโปรเจกต์ที่ตรงที่สุด</button>
           <button id="save-btn" type="button" class="btn btn-ghost">บันทึกไว้ทำภายหลัง</button>
         </div>
 
@@ -247,7 +275,7 @@
   <dialog id="welcome-disclaimer-dialog" class="confirm-dialog welcome-dialog" aria-labelledby="welcome-title">
     <h2 id="welcome-title">คำแนะนำก่อนใช้งาน NextCode</h2>
     <p>
-      <strong>1. เสนอเฉพาะไอเดีย:</strong> เว็บและแอปนี้ทำหน้าที่สุ่มและแนะนำไอเดีย เป้าหมาย และภาษา/ทักษะที่เกี่ยวข้องเท่านั้น
+      <strong>1. เสนอเฉพาะไอเดีย:</strong> เว็บและแอปนี้ทำหน้าที่สุ่มและแนะนำไอเดีย เป้าหมาย และเทคโนโลยีที่ตรงกับคุณเท่านั้น
       <strong>ไม่มีขั้นตอนสอนทำหรือโค้ดสำเร็จรูป</strong> — คุณต้องค้นคว้า ออกแบบ และคิดต่อยอดด้วยตัวเอง
     </p>
     <p>
@@ -263,6 +291,15 @@
     </div>
     <div class="dialog-actions">
       <button id="accept-disclaimer-btn" type="button" class="btn btn-primary">รับทราบและเริ่มใช้งาน</button>
+    </div>
+  </dialog>
+
+  <dialog id="tech-info-dialog" class="confirm-dialog" aria-labelledby="tech-dialog-title">
+    <h2 id="tech-dialog-title">คำอธิบายเทคโนโลยี</h2>
+    <p><strong>คืออะไร:</strong> <span id="tech-dialog-what"></span></p>
+    <p><strong>ใช้ทำอะไรและเริ่มต้นศึกษาอย่างไร:</strong> <span id="tech-dialog-usage"></span></p>
+    <div class="dialog-actions">
+      <button id="close-tech-dialog-btn" type="button" class="btn btn-primary">ปิดหน้าต่าง</button>
     </div>
   </dialog>
 

@@ -1,10 +1,10 @@
-const STORAGE_KEY = "nextcode-state-v3";
+const STORAGE_KEY = "nextcode-state-v4";
 
 const CATEGORY_LABELS = {
-  web: "เว็บ",
-  python: "Python",
-  ai: "พื้นฐาน AI",
-  roblox: "Roblox Studio"
+  web: "เว็บ / ระบบหลังบ้าน",
+  python: "Python / ข้อมูล",
+  ai: "AI / Machine Learning",
+  roblox: "Game Dev"
 };
 
 const LEVEL_LABELS = {
@@ -16,22 +16,194 @@ const LEVEL_LABELS = {
 
 const TRACK_LABELS = {
   general: "ภาพรวมหลากหลายสายงาน",
-  frontend: "Frontend",
-  backend: "Backend / API",
-  fullstack: "Full-Stack",
-  python: "Python & Automation",
+  frontend: "Frontend (UI / หน้าบ้าน)",
+  backend: "Backend / API & Database",
+  fullstack: "Full-Stack (หน้าบ้าน + หลังบ้าน)",
+  python: "Python & ระบบอัตโนมัติ",
   data: "Data / วิเคราะห์ข้อมูล",
   ai: "AI / Machine Learning",
-  gamedev: "Game Dev (Roblox)"
+  gamedev: "Game Dev (พัฒนาเกมหลากหลายเอนจิน)"
+};
+
+const TECH_GLOSSARY = {
+  "HTML": {
+    what: "ภาษามาตรฐานสำหรับสร้างโครงสร้างและเนื้อหาหลักของหน้าเว็บ (หัวข้อ ปุ่ม ฟอร์ม ตาราง)",
+    usage: "ใช้จัดวางโครงสร้างหน้าจอแบบ Semantic เพื่อให้เบราว์เซอร์และผู้ใช้เข้าใจส่วนประกอบของเว็บชัดเจน"
+  },
+  "CSS": {
+    what: "ภาษาจัดแต่งหน้าตา สีสัน ขนาด ฟอนต์ และเลย์เอาต์ของเว็บให้รองรับทั้งคอมพิวเตอร์และมือถือ",
+    usage: "ใช้จัด Grid/Flexbox กำหนดธีมสี Responsive และสถานะโต้ตอบเมื่อชี้หรือกดปุ่ม"
+  },
+  "CSS Variables": {
+    what: "ตัวแปรเก็บค่าสี ระยะขอบ หรือขนาดฟอนต์ไว้ใน CSS เพื่อเรียกใช้ซ้ำทั้งเว็บได้จากจุดเดียว",
+    usage: "ใช้สลับธีมสีหรือปรับชุดสีของทั้งระบบได้ทันทีโดยไม่ต้องตามแก้ทีละไฟล์"
+  },
+  "JavaScript": {
+    what: "ภาษาโปรแกรมหลักที่ทำงานบนเบราว์เซอร์ (และหลังบ้านด้วย Node.js) เพื่อสร้างการทำงานแบบโต้ตอบ",
+    usage: "ใช้จัดการ Event การคลิก คำนวณข้อมูล ดึง/ส่ง API และอัปเดตหน้าเว็บแบบเรียลไทม์"
+  },
+  "TypeScript": {
+    what: "JavaScript ที่เพิ่มระบบกำหนดชนิดข้อมูล (Type Safety) เพื่อช่วยจับข้อผิดพลาดก่อนรันจริง",
+    usage: "ใช้กำหนดโครงสร้าง Object, API Response และ Props ของ Component ให้โค้ดใหญ่ดูแลง่ายขึ้น"
+  },
+  "React": {
+    what: "ไลบรารีสร้างส่วนติดต่อผู้ใช้ (UI) แบบแยกเป็น Component ที่นำกลับมาใช้ซ้ำได้",
+    usage: "ใช้จัดการ State ของหน้าจอและการเรนเดอร์ UI ที่เปลี่ยนแปลงบ่อยให้เป็นระเบียบ"
+  },
+  "Vue": {
+    what: "เฟรมเวิร์กสร้าง UI หน้าบ้านที่เน้นความอ่านง่าย แยกส่วน Template, Script และ Style ชัดเจน",
+    usage: "ใช้สร้างหน้าเว็บเชิงโต้ตอบ ฟอร์ม และระบบจัดการสถานะหน้าจอ"
+  },
+  "Node.js": {
+    what: "สภาพแวดล้อมรัน JavaScript ฝั่งเซิร์ฟเวอร์ (Backend) นอกเบราว์เซอร์",
+    usage: "ใช้สร้าง REST API เชื่อมต่อฐานข้อมูล ตรวจสอบสิทธิ์ผู้ใช้ และประมวลผลคำขอฝั่งหลังบ้าน"
+  },
+  "Python": {
+    what: "ภาษาโปรแกรมที่อ่านง่ายและทรงพลัง นิยมทั้งงาน Automation, Backend, Data และ AI",
+    usage: "ใช้เขียนสคริปต์จัดการไฟล์ ประมวลผลข้อมูล CSV/JSON สร้างโมเดล หรือทำ API หลังบ้าน"
+  },
+  "Go": {
+    what: "ภาษาโปรแกรมประสิทธิภาพสูงจาก Google ที่เด่นเรื่องความเร็วและการทำงานพร้อมกัน (Concurrency)",
+    usage: "ใช้สร้าง Backend API ความเร็วสูง ระบบคิวงาน และเซอร์วิสที่รองรับผู้ใช้จำนวนมาก"
+  },
+  "C#": {
+    what: "ภาษาโปรแกรมแบบ OOP ที่ใช้สร้างทั้งแอปองค์กร Backend (.NET) และเกมบนเอนจิน Unity",
+    usage: "ใช้เขียนตรรกะเกมใน Unity หรือสร้างระบบหลังบ้านที่ต้องการความแข็งแกร่งด้าน Type"
+  },
+  "C++": {
+    what: "ภาษาระดับล่างที่ควบคุมหน่วยความจำได้ละเอียดและทำงานเร็วมาก",
+    usage: "ใช้สร้างระบบที่ต้องการความเร็วสูงมาก เช่น Storage Engine หรือแกนประมวลผลเกม"
+  },
+  "Java": {
+    what: "ภาษาโปรแกรมระดับองค์กรที่มีระบบ Type และนิเวศการทำงานข้ามแพลตฟอร์มที่เสถียร",
+    usage: "ใช้สร้าง Backend Service โครงสร้างข้อมูล และการทดสอบระบบขนาดใหญ่"
+  },
+  "PHP": {
+    what: "ภาษาฝั่งเซิร์ฟเวอร์ที่นิยมใช้สร้างเว็บแอปและเชื่อมต่อฐานข้อมูลอย่างรวดเร็ว",
+    usage: "ใช้รับส่งฟอร์ม จัดการ Session และเชื่อมต่อ MySQL บนเว็บ"
+  },
+  "MySQL": {
+    what: "ระบบจัดการฐานข้อมูลเชิงสัมพันธ์ (Relational Database) ที่เก็บข้อมูลเป็นตารางเชื่อมโยงกัน",
+    usage: "ใช้จัดเก็บข้อมูลถาวรฝั่งหลังบ้าน เช่น บัญชีผู้ใช้ สต็อกสินค้า และคิวงานด้วยภาษา SQL"
+  },
+  "SQL": {
+    what: "ภาษาที่ใช้สื่อสารกับฐานข้อมูลเชิงสัมพันธ์ (SELECT, INSERT, UPDATE, JOIN, GROUP BY)",
+    usage: "ใช้ดึง กรอง รวมยอด และจัดการความถูกต้องของข้อมูลใน MySQL, PostgreSQL หรือ SQLite"
+  },
+  "SQLite": {
+    what: "ฐานข้อมูล SQL ขนาดเล็กที่เก็บทั้งฐานข้อมูลไว้ในไฟล์เดียวโดยไม่ต้องตั้งเซิร์ฟเวอร์แยก",
+    usage: "เหมาะสำหรับแอปเดสก์ท็อป Python หรือโปรเจกต์เริ่มต้นที่ต้องการใช้ SQL จริง"
+  },
+  "SQLite / MySQL": {
+    what: "ฐานข้อมูลเชิงสัมพันธ์ (ใช้ SQLite สำหรับเริ่มไวในเครื่อง หรือ MySQL เมื่อขึ้นระบบเซิร์ฟเวอร์)",
+    usage: "ใช้เก็บตารางข้อมูลโปรเจกต์และสืบค้นข้อมูลอย่างเป็นระบบ"
+  },
+  "PostgreSQL / MySQL": {
+    what: "ฐานข้อมูลเชิงสัมพันธ์ระดับโปรดักชันที่รองรับ Transaction และโครงสร้างข้อมูลที่ซับซ้อน",
+    usage: "ใช้เก็บข้อมูลธุรกิจ ป้องกันข้อมูลซ้ำซ้อน และทำธุรกรรมที่ต้องการความแม่นยำสูง"
+  },
+  "REST API": {
+    what: "รูปแบบการสื่อสารระหว่างหน้าบ้านกับหลังบ้านผ่าน HTTP (GET, POST, PUT, DELETE) ด้วยข้อมูล JSON",
+    usage: "ใช้เป็นสะพานให้หน้าเว็บ React/JS ส่งและรับข้อมูลจากฐานข้อมูลฝั่งเซิร์ฟเวอร์"
+  },
+  "WebSockets": {
+    what: "โปรโตคอลเชื่อมต่อแบบสองทางตลอดเวลา ทำให้เซิร์ฟเวอร์ส่งข้อมูลถึงหน้าจอผู้ใช้ได้ทันทีโดยไม่ต้องรอรีเฟรช",
+    usage: "ใช้ทำระบบทำงานร่วมกันเรียลไทม์ แชต หรือห้องเล่นเกมหลายคน"
+  },
+  "JWT": {
+    what: "JSON Web Token มาตรฐานโทเคนสำหรับยืนยันตัวตนผู้ใช้หลังล็อกอินโดยไม่ต้องเก็บ Session บนหน่วยความจำทุกครั้ง",
+    usage: "ใช้แนบยืนยันสิทธิ์ผู้ใช้เวลาเรียก API ที่ต้องล็อกอิน"
+  },
+  "Git": {
+    what: "ระบบควบคุมเวอร์ชัน (Version Control) ที่บันทึกประวัติการแก้ไขโค้ดทุกขั้นตอนและย้อนกลับได้",
+    usage: "ใช้ commit งานแยก branch ทดลองฟีเจอร์ และเก็บโค้ดขึ้น GitHub อย่างปลอดภัย"
+  },
+  "Docker": {
+    what: "เครื่องมือแพ็กโค้ดและสภาพแวดล้อมทั้งหมดลงใน Container เพื่อให้รันเหมือนกันทุกเครื่อง",
+    usage: "ใช้จำลองฐานข้อมูล Redis/MySQL หรือรันบริการหลังบ้านให้เหมือนกันทั้งเครื่องพัฒนาและเซิร์ฟเวอร์"
+  },
+  "localStorage": {
+    what: "พื้นที่เก็บข้อมูลแบบ Key-Value ภายในเบราว์เซอร์ของผู้ใช้เอง",
+    usage: "ใช้เก็บการตั้งค่า ประวัติ หรือข้อมูลส่วนตัวที่ไม่ต้องส่งขึ้นเซิร์ฟเวอร์"
+  },
+  "IndexedDB": {
+    what: "ฐานข้อมูลขนาดใหญ่ในเบราว์เซอร์ที่เก็บ Object, ไฟล์ และคิวข้อมูลแบบ Asynchronous ได้",
+    usage: "ใช้สร้างเว็บแอปที่ทำงานแบบออฟไลน์เต็มรูปแบบและซิงก์คิวเมื่อต่อเน็ต"
+  },
+  "Service Worker": {
+    what: "สคริปต์ที่รันอยู่เบื้องหลังเบราว์เซอร์เพื่อดักจับคำขอเครือข่ายและแคชไฟล์ให้เปิดแบบออฟไลน์ได้",
+    usage: "ใช้ทำ Progressive Web App (PWA) ที่ติดตั้งลงมือถือและเปิดใช้งานแม้ไม่มีอินเทอร์เน็ต"
+  },
+  "HTML Canvas": {
+    what: "พื้นที่วาดภาพ 2D/3D ด้วย JavaScript แบบพิกเซลต่อพิกเซลบนหน้าเว็บ",
+    usage: "ใช้สร้างเกม 2D กราฟิกเคลื่อนไหว และเครื่องมือจำลองภาพอัลกอริทึม AI"
+  },
+  "Luau": {
+    what: "ภาษาสคริปต์ของ Roblox Studio (ต่อยอดจาก Lua พร้อมระบบ Type เพิ่มเติม)",
+    usage: "ใช้เขียนระบบเกม การชน เหตุการณ์ผู้เล่น UI และสื่อสารระหว่าง Client กับ Server ใน Roblox"
+  },
+  "Roblox Studio": {
+    what: "เครื่องมือและเอนจินพัฒนาเกมฟรีของแพลตฟอร์ม Roblox",
+    usage: "ใช้ออกแบบฉาก วาง Part ตั้งค่าฟิสิกส์ และรันทดสอบเกมทั้งฝั่งผู้เล่นและเซิร์ฟเวอร์"
+  },
+  "Godot Engine": {
+    what: "เอนจินสร้างเกมโอเพนซอร์สฟรี น้ำหนักเบา เด่นมากทั้งเกม 2D และ 3D",
+    usage: "ใช้ออกแบบ Scene, ระบบฟิสิกส์ตัวละคร และเขียนเกมด้วย GDScript หรือ C#"
+  },
+  "GDScript": {
+    what: "ภาษาหลักของ Godot Engine ที่มีโครงสร้างคล้าย Python อ่านเขียนง่าย",
+    usage: "ใช้ควบคุมการเคลื่อนที่ตัวละคร สถานะเกม และการชนใน Godot"
+  },
+  "Unity": {
+    what: "เอนจินสร้างเกมยอดนิยมระดับอุตสาหกรรมสำหรับ 2D, 3D, มือถือ และพีซี",
+    usage: "ใช้ออกแบบระบบเกม คอมโพเนนต์ UI และเขียนสคริปต์ตรรกะเกมด้วย C#"
+  },
+  "NLP": {
+    what: "Natural Language Processing — เทคนิคทำให้โปรแกรมเข้าใจ ตัดคำ และวิเคราะห์ความหมายของข้อความมนุษย์",
+    usage: "ใช้ทำแชตบอท วิเคราะห์อารมณ์ข้อความ และค้นหาเอกสารจากความหมาย"
+  },
+  "Machine Learning": {
+    what: "การให้โปรแกรมเรียนรู้รูปแบบจากข้อมูลตัวอย่างและปรับค่าพารามิเตอร์เองแทนการเขียนกฎตายตัว",
+    usage: "ใช้จำแนกข้อมูล จัดกลุ่มข้อมูล และทำนายผลจากข้อมูลใหม่"
+  },
+  "Neural Networks": {
+    what: "โครงข่ายประสาทเทียมที่จำลองการทำงานของเซลล์สมองเป็นชั้น ๆ เพื่อเรียนรู้รูปแบบซับซ้อน",
+    usage: "ใช้แก้โจทย์ที่ไม่เป็นเชิงเส้น (Non-Linear) และเข้าใจกลไก Weight, Bias และ Backpropagation"
+  },
+  "Game Loop": {
+    what: "ลูปหลักที่ทำงานซ้ำทุกเฟรม: รับอินพุต -> อัปเดตสถานะเกมด้วย Delta Time -> วาดภาพลงจอ",
+    usage: "ใช้คุมจังหวะเกมให้ลื่นไหลและความเร็วเท่ากันทุกหน้าจอ"
+  },
+  "State Machine": {
+    what: "รูปแบบการออกแบบที่แบ่งการทำงานออกเป็นสถานะชัดเจน (เช่น Idle, Running, Jumping) เพื่อลดบั๊กเงื่อนไขซ้อนกัน",
+    usage: "ใช้คุมรอบเกม ตัวละคร หรือขั้นตอนการทำงานที่เปลี่ยนสถานะไปมา"
+  },
+  "Object Pooling": {
+    what: "เทคนิคสร้าง Object เตรียมไว้ล่วงหน้าแล้วหมุนเวียนนำกลับมาใช้ซ้ำแทนการสร้าง-ลบบ่อย ๆ",
+    usage: "ช่วยลดอาการเกมกระตุกเมื่อต้องยิงกระสุนหรือเสกศัตรูจำนวนมาก"
+  },
+  "RemoteEvent": {
+    what: "ช่องทางสื่อสารส่งข้อมูลไปกลับระหว่าง LocalScript (หน้าจอผู้เล่น) กับ Server Script ใน Roblox",
+    usage: "ใช้ส่งคำขอซื้อของหรือกดสกิลไปให้เซิร์ฟเวอร์ตรวจสอบความถูกต้องก่อนทำงานจริง"
+  },
+  "PathfindingService": {
+    what: "บริการคำนวณเส้นทางเดินอ้อมสิ่งกีดขวางใน Roblox Studio",
+    usage: "ใช้สั่งให้ NPC หรือศัตรูหาทางเดินอ้อมกำแพงมาหาผู้เล่นได้จริง"
+  },
+  "Debounce": {
+    what: "เทคนิคตั้งตัวล็อกชั่วคราวเพื่อป้องกันเหตุการณ์ (เช่น เดินชนหรือกดรัว) ทำงานซ้ำหลายครั้งติดกัน",
+    usage: "ใช้กันเก็บเหรียญเบิ้ลหรือกดปุ่มซ้อนกันในเกมและเว็บ"
+  }
 };
 
 const DEFAULT_PROFILE = {
   timeAmount: 3,
   timeUnit: "day",
   track: "general",
+  customTrackText: "",
   level: 1,
   skillsText: "",
-  customGoal: ""
+  personalNote: ""
 };
 
 const ALL_IDEAS = Array.isArray(window.NEXTCODE_IDEAS) ? window.NEXTCODE_IDEAS : [];
@@ -52,10 +224,13 @@ const dom = {
   profileForm: document.getElementById("profile-form"),
   profileTimeAmount: document.getElementById("profile-time-amount"),
   profileTimeUnit: document.getElementById("profile-time-unit"),
-  profileTrack: document.getElementById("profile-track"),
   profileLevel: document.getElementById("profile-level"),
+  profileTrack: document.getElementById("profile-track"),
+  customTrackField: document.getElementById("custom-track-field"),
+  profileCustomTrack: document.getElementById("profile-custom-track"),
+  skillCheckboxGrid: document.getElementById("skill-checkbox-grid"),
   profileSkills: document.getElementById("profile-skills"),
-  profileCustomGoal: document.getElementById("profile-custom-goal"),
+  profilePersonalNote: document.getElementById("profile-personal-note"),
   profileGateCard: document.getElementById("profile-gate-card"),
   ideaCardSection: document.getElementById("idea-card-section"),
   ideaTitle: document.getElementById("idea-title"),
@@ -63,8 +238,8 @@ const dom = {
   ideaDescription: document.getElementById("idea-description"),
   ideaReason: document.getElementById("idea-reason"),
   ideaTime: document.getElementById("idea-time"),
-  ideaLanguages: document.getElementById("idea-languages"),
-  ideaSkills: document.getElementById("idea-skills"),
+  ideaTimeReason: document.getElementById("idea-time-reason"),
+  ideaTechStack: document.getElementById("idea-tech-stack"),
   ideaProblem: document.getElementById("idea-problem"),
   ideaGoal: document.getElementById("idea-goal"),
   ideaDoneCriteria: document.getElementById("idea-done-criteria"),
@@ -86,7 +261,12 @@ const dom = {
   cancelClearBtn: document.getElementById("cancel-clear-btn"),
   confirmClearBtn: document.getElementById("confirm-clear-btn"),
   welcomeDialog: document.getElementById("welcome-disclaimer-dialog"),
-  acceptDisclaimerBtn: document.getElementById("accept-disclaimer-btn")
+  acceptDisclaimerBtn: document.getElementById("accept-disclaimer-btn"),
+  techInfoDialog: document.getElementById("tech-info-dialog"),
+  techDialogTitle: document.getElementById("tech-dialog-title"),
+  techDialogWhat: document.getElementById("tech-dialog-what"),
+  techDialogUsage: document.getElementById("tech-dialog-usage"),
+  closeTechDialogBtn: document.getElementById("close-tech-dialog-btn")
 };
 
 function createInitialState() {
@@ -105,7 +285,7 @@ function createInitialState() {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("nextcode-state-v3");
     if (!raw) {
       return createInitialState();
     }
@@ -134,58 +314,71 @@ function findIdeaById(ideaId) {
   return ALL_IDEAS.find((idea) => idea.id === ideaId) || null;
 }
 
-function getWeeklyHours(profile) {
-  const amount = Math.max(1, Number(profile.timeAmount) || 3);
-  return profile.timeUnit === "day" ? amount * 7 : amount;
-}
-
-function parseUserSkillTokens(skillsText) {
-  return (skillsText || "")
+function parseTokens(rawText) {
+  return (rawText || "")
     .toLowerCase()
     .split(/[,/|\s]+/)
     .map((token) => token.trim())
     .filter((token) => token.length > 1);
 }
 
+function getWeeklyHours(profile) {
+  const amount = Math.max(1, Number(profile.timeAmount) || 3);
+  return profile.timeUnit === "day" ? amount * 7 : amount;
+}
+
+function getTechSearchText(idea) {
+  return [
+    idea.title,
+    idea.description,
+    idea.goal,
+    ...(idea.techStack || []),
+    ...(idea.tracks || [])
+  ]
+    .join(" ")
+    .toLowerCase();
+}
+
+function countSkillMatches(idea, userTokens) {
+  if (userTokens.length === 0) {
+    return 0;
+  }
+  const haystack = getTechSearchText(idea);
+  return userTokens.filter((token) => haystack.includes(token)).length;
+}
+
 function scoreIdea(idea, state) {
-  let score = 50;
+  let score = 40;
   const userLevel = Number(state.profile.level) || 1;
   const levelDiff = idea.difficulty - userLevel;
 
   if (levelDiff === 0) {
-    score += 24;
+    score += 28;
   } else if (levelDiff === 1) {
     score += 14;
   } else if (levelDiff === -1) {
     score += 8;
   } else {
-    score -= Math.abs(levelDiff) * 18;
+    score -= Math.abs(levelDiff) * 20;
   }
 
   const track = state.profile.track || "general";
   const ideaTracks = Array.isArray(idea.tracks) ? idea.tracks : [];
-  if (track !== "general") {
-    if (ideaTracks.includes(track)) {
-      score += 28;
-    } else {
-      score -= 12;
-    }
+  if (track !== "general" && track !== "custom") {
+    score += ideaTracks.includes(track) ? 40 : -45;
   }
 
-  const userTokens = parseUserSkillTokens(state.profile.skillsText);
-  if (userTokens.length > 0) {
-    const combinedText = [...(idea.languages || []), ...(idea.skills || [])]
-      .join(" ")
-      .toLowerCase();
-    const matchedCount = userTokens.filter((token) => combinedText.includes(token)).length;
-    score += Math.min(20, matchedCount * 7);
-  }
+  const userTokens = parseTokens(
+    `${state.profile.skillsText} ${state.profile.customTrackText} ${state.profile.personalNote}`
+  );
+  const skillMatches = countSkillMatches(idea, userTokens);
+  score += Math.min(35, skillMatches * 10);
 
   const weeklyHours = getWeeklyHours(state.profile);
   if (idea.estimatedHours <= weeklyHours) {
-    score += 10;
+    score += 12;
   } else {
-    score -= 12;
+    score -= 10;
   }
 
   const skipIndex = state.skippedIds.lastIndexOf(idea.id);
@@ -197,46 +390,69 @@ function scoreIdea(idea, state) {
   return score;
 }
 
+function getStrictProfilePool(pool, state) {
+  const track = state.profile.track || "general";
+  const userLevel = Number(state.profile.level) || 1;
+  const userTokens = parseTokens(
+    `${state.profile.skillsText} ${state.profile.customTrackText} ${state.profile.personalNote}`
+  );
+
+  let candidatePool = pool;
+
+  if (track !== "general" && track !== "custom") {
+    const trackMatches = candidatePool.filter(
+      (idea) => Array.isArray(idea.tracks) && idea.tracks.includes(track)
+    );
+    if (trackMatches.length > 0) {
+      candidatePool = trackMatches;
+    }
+  } else if (track === "custom" && userTokens.length > 0) {
+    const customMatches = candidatePool.filter((idea) => countSkillMatches(idea, userTokens) > 0);
+    if (customMatches.length > 0) {
+      candidatePool = customMatches;
+    }
+  }
+
+  const levelMatches = candidatePool.filter(
+    (idea) => Math.abs(idea.difficulty - userLevel) <= 1
+  );
+  if (levelMatches.length > 0) {
+    candidatePool = levelMatches;
+  }
+
+  if (userTokens.length > 0) {
+    const skillFiltered = candidatePool.filter((idea) => countSkillMatches(idea, userTokens) > 0);
+    if (skillFiltered.length > 0) {
+      candidatePool = skillFiltered;
+    }
+  }
+
+  return candidatePool;
+}
+
 function getFreshPool(state, excludeId) {
   const activeSet = new Set([...state.completedIds, ...state.startedIds]);
   const unpicked = ALL_IDEAS.filter((idea) => !activeSet.has(idea.id));
   const basePool = unpicked.length > 0 ? unpicked : ALL_IDEAS;
-  const unseen = basePool.filter((idea) => !state.seenIds.includes(idea.id) && idea.id !== excludeId);
+  const profilePool = getStrictProfilePool(basePool, state);
 
+  const unseen = profilePool.filter((idea) => !state.seenIds.includes(idea.id) && idea.id !== excludeId);
   if (unseen.length > 0) {
     return unseen;
   }
 
   state.seenIds = excludeId ? [excludeId] : [];
-  const resetPool = basePool.filter((idea) => idea.id !== excludeId);
-  return resetPool.length > 0 ? resetPool : basePool;
-}
-
-function filterPoolForProfile(pool, state) {
-  const userLevel = Number(state.profile.level) || 1;
-  const track = state.profile.track || "general";
-
-  const trackAndLevelMatches = pool.filter((idea) => {
-    const levelFit = idea.difficulty <= userLevel + 1 && idea.difficulty >= Math.max(1, userLevel - 1);
-    const trackFit = track === "general" || (idea.tracks && idea.tracks.includes(track));
-    return levelFit && trackFit;
-  });
-  if (trackAndLevelMatches.length > 0) {
-    return trackAndLevelMatches;
-  }
-
-  const levelMatches = pool.filter((idea) => Math.abs(idea.difficulty - userLevel) <= 1);
-  return levelMatches.length > 0 ? levelMatches : pool;
+  const resetPool = profilePool.filter((idea) => idea.id !== excludeId);
+  return resetPool.length > 0 ? resetPool : profilePool;
 }
 
 function selectRandomUniqueIdea(state, excludeId = null) {
   if (ALL_IDEAS.length === 0) {
     return null;
   }
-  const freshPool = getFreshPool(state, excludeId);
-  const targetedPool = filterPoolForProfile(freshPool, state);
-  const randomIndex = Math.floor(Math.random() * targetedPool.length);
-  const chosen = targetedPool[randomIndex] || null;
+  const pool = getFreshPool(state, excludeId);
+  const randomIndex = Math.floor(Math.random() * pool.length);
+  const chosen = pool[randomIndex] || null;
   if (chosen && !state.seenIds.includes(chosen.id)) {
     state.seenIds.push(chosen.id);
   }
@@ -247,8 +463,8 @@ function selectRankedIdea(state, excludeId = null) {
   if (ALL_IDEAS.length === 0) {
     return null;
   }
-  const freshPool = getFreshPool(state, excludeId);
-  const ranked = freshPool
+  const pool = getFreshPool(state, excludeId);
+  const ranked = pool
     .map((idea) => ({ idea, score: scoreIdea(idea, state) }))
     .sort((first, second) => second.score - first.score);
 
@@ -259,24 +475,87 @@ function selectRankedIdea(state, excludeId = null) {
   return chosen;
 }
 
+function buildTimeSummary(idea, profile) {
+  const amount = Math.max(1, Number(profile.timeAmount) || 3);
+  const unit = profile.timeUnit === "week" ? "week" : "day";
+
+  if (unit === "day") {
+    const daysNeeded = Math.max(1, Math.ceil(idea.estimatedHours / amount));
+    return {
+      headline: `ประมาณ ${idea.estimatedHours} ชั่วโมง (ทำจบในราว ${daysNeeded} วัน ตามเวลาที่คุณมี ${amount} ชม./วัน)`,
+      reason: `เหตุผลที่ใช้เวลานี้: ${idea.timeReason} — เมื่อแบ่งทำวันละ ${amount} ชม. จะพอดีไม่หนักเกินไป`
+    };
+  }
+
+  const weeksNeeded = Math.max(1, Math.ceil(idea.estimatedHours / amount));
+  const weekText = weeksNeeded === 1 ? "ภายใน 1 สัปดาห์" : `ราว ${weeksNeeded} สัปดาห์`;
+  return {
+    headline: `ประมาณ ${idea.estimatedHours} ชั่วโมง (ทำจบ${weekText} ตามเวลาที่คุณมี ${amount} ชม./สัปดาห์)`,
+    reason: `เหตุผลที่ใช้เวลานี้: ${idea.timeReason} — เมื่อเทียบกับเวลาว่างสัปดาห์ละ ${amount} ชม. จึงจัดเป็นช่วงสั้น ๆ ให้จบได้พอดี`
+  };
+}
+
 function buildReasonText(idea, state, reasonMode = "random") {
-  const trackLabel = TRACK_LABELS[state.profile.track] || "สายงานที่เลือก";
   if (reasonMode === "history") {
     return "เปิดดูโปรเจกต์ที่อยู่ในรายการของคุณ — สามารถศึกษาต่อยอดและอัปเดตสถานะได้ตลอดเวลา";
   }
+
+  const trackLabel =
+    state.profile.track === "custom" && state.profile.customTrackText
+      ? state.profile.customTrackText
+      : TRACK_LABELS[state.profile.track] || "สายงานที่เลือก";
+
+  const userTokens = parseTokens(state.profile.skillsText);
+  const matchedTags = (idea.techStack || []).filter((tag) =>
+    userTokens.some((tok) => tag.toLowerCase().includes(tok))
+  );
+  const matchedSummary =
+    matchedTags.length > 0 ? ` และตรงกับทักษะที่คุณเลือก (${matchedTags.slice(0, 4).join(", ")})` : "";
+
   if (reasonMode === "ranked") {
-    return `คัดให้สอดคล้องกับสายงาน${trackLabel}, เวลาฝึก ${state.profile.timeAmount} ชม./${state.profile.timeUnit === "day" ? "วัน" : "สัปดาห์"} และทักษะที่คุณระบุ`;
+    return `คัดเลือกจากความสอดคล้องสูงสุดกับสายงาน "${trackLabel}"${matchedSummary}`;
   }
-  return `สุ่มไอเดียใหม่แบบไม่ซ้ำรอบเดิมตามโปรไฟล์สายงาน${trackLabel} เพื่อให้นำไปค้นคว้าและต่อยอดด้วยตัวเอง`;
+  return `สุ่มแบบไม่ซ้ำจากกลุ่มโปรเจกต์ที่ซิงก์กับสายงาน "${trackLabel}"${matchedSummary}`;
 }
 
-function renderTags(container, labels) {
+function getGlossaryEntry(tagName) {
+  if (TECH_GLOSSARY[tagName]) {
+    return TECH_GLOSSARY[tagName];
+  }
+  const lowered = tagName.toLowerCase();
+  const matchedKey = Object.keys(TECH_GLOSSARY).find((key) =>
+    lowered.includes(key.toLowerCase()) || key.toLowerCase().includes(lowered)
+  );
+  if (matchedKey) {
+    return TECH_GLOSSARY[matchedKey];
+  }
+  return {
+    what: `${tagName} เป็นเครื่องมือหรือแนวคิดสำคัญที่ใช้ประกอบในโครงสร้างของโปรเจกต์นี้`,
+    usage: `ใช้ในส่วนการออกแบบและแก้ปัญหาเฉพาะทางของโปรเจกต์ ลองค้นหาเอกสารทางการของ "${tagName}" เพื่อดูวิธีใช้งานร่วมกับส่วนอื่น`
+  };
+}
+
+function openTechExplainer(tagName) {
+  const entry = getGlossaryEntry(tagName);
+  dom.techDialogTitle.textContent = tagName;
+  dom.techDialogWhat.textContent = entry.what;
+  dom.techDialogUsage.textContent = entry.usage;
+  if (dom.techInfoDialog && typeof dom.techInfoDialog.showModal === "function") {
+    dom.techInfoDialog.showModal();
+  }
+}
+
+function renderClickableTechStack(container, rawItems) {
   container.textContent = "";
-  labels.forEach((label) => {
-    const span = document.createElement("span");
-    span.className = "tag";
-    span.textContent = label;
-    container.appendChild(span);
+  const uniqueTags = [...new Set(rawItems)];
+  uniqueTags.forEach((tagLabel) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tag-btn";
+    btn.textContent = tagLabel;
+    btn.title = `คลิกเพื่อดูคำอธิบาย ${tagLabel}`;
+    btn.addEventListener("click", () => openTechExplainer(tagLabel));
+    container.appendChild(btn);
   });
 }
 
@@ -300,13 +579,45 @@ function switchTab(target) {
   dom.panelHistory.hidden = showDiscover;
 }
 
+function syncCheckboxesFromText(skillsText) {
+  const tokens = parseTokens(skillsText);
+  const checkboxes = dom.skillCheckboxGrid.querySelectorAll('input[type="checkbox"]');
+  checkboxes.forEach((box) => {
+    const val = box.value.toLowerCase();
+    box.checked = tokens.some((token) => token === val || val.includes(token) || token.includes(val));
+  });
+}
+
+function syncTextFromCheckboxes() {
+  const checkboxes = Array.from(dom.skillCheckboxGrid.querySelectorAll('input[type="checkbox"]'));
+  const checkedValues = checkboxes.filter((box) => box.checked).map((box) => box.value);
+  const knownLower = new Set(checkboxes.map((box) => box.value.toLowerCase()));
+
+  const existingCustom = dom.profileSkills.value
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0 && !knownLower.has(part.toLowerCase()));
+
+  dom.profileSkills.value = [...new Set([...checkedValues, ...existingCustom])].join(", ");
+}
+
+function updateCustomTrackVisibility() {
+  const isCustom = dom.profileTrack.value === "custom";
+  dom.customTrackField.hidden = !isCustom;
+  dom.profileCustomTrack.required = isCustom;
+}
+
 function renderProfileSection(state, forceOpen = false) {
   dom.profileTimeAmount.value = String(state.profile.timeAmount || 3);
   dom.profileTimeUnit.value = state.profile.timeUnit || "day";
-  dom.profileTrack.value = state.profile.track || "general";
   dom.profileLevel.value = String(state.profile.level || 1);
+  dom.profileTrack.value = state.profile.track || "general";
+  dom.profileCustomTrack.value = state.profile.customTrackText || "";
   dom.profileSkills.value = state.profile.skillsText || "";
-  dom.profileCustomGoal.value = state.profile.customGoal || "";
+  dom.profilePersonalNote.value = state.profile.personalNote || "";
+
+  updateCustomTrackVisibility();
+  syncCheckboxesFromText(state.profile.skillsText);
 
   if (!state.profileSaved) {
     dom.profileForm.hidden = false;
@@ -318,10 +629,15 @@ function renderProfileSection(state, forceOpen = false) {
   }
 
   const unitText = state.profile.timeUnit === "day" ? "ชม./วัน" : "ชม./สัปดาห์";
-  const trackText = TRACK_LABELS[state.profile.track] || "ทั่วไป";
+  const trackText =
+    state.profile.track === "custom" && state.profile.customTrackText
+      ? state.profile.customTrackText
+      : TRACK_LABELS[state.profile.track] || "ทั่วไป";
   const levelText = LEVEL_LABELS[state.profile.level] || "Beginner";
+  const skillText = state.profile.skillsText || "ยังไม่ระบุ";
+
   dom.profileSummaryLine.textContent =
-    `สายงาน: ${trackText} · เวลา: ${state.profile.timeAmount} ${unitText} · ระดับ: ${levelText} · ทักษะ: ${state.profile.skillsText}`;
+    `สายงาน: ${trackText} · เวลา: ${state.profile.timeAmount} ${unitText} · ระดับ: ${levelText} · ทักษะ: ${skillText}`;
 
   dom.profileForm.hidden = !forceOpen;
   dom.profileSummaryLine.hidden = forceOpen;
@@ -337,18 +653,19 @@ function renderRecommendation(state, idea, reasonMode = "random") {
   }
   if (!idea) {
     dom.ideaTitle.textContent = "ไม่มีไอเดียที่ตรงเงื่อนไขเพิ่มเติมในรอบนี้";
-    dom.ideaDescription.textContent = "ลองกด 'สุ่มโปรเจกต์ใหม่' หรือแก้สายงาน/ทักษะในข้อมูลส่วนตัวด้านบนได้";
+    dom.ideaDescription.textContent = "ลองกด 'สุ่มโปรเจกต์ใหม่' หรือปรับข้อมูลส่วนตัวด้านบนได้";
     dom.ideaReason.textContent = "พร้อมเริ่มรอบใหม่ได้เสมอ";
     return;
   }
 
+  const timeSummary = buildTimeSummary(idea, state.profile);
   dom.ideaTitle.textContent = idea.title;
   dom.ideaCategory.textContent = CATEGORY_LABELS[idea.category] || idea.category;
   dom.ideaDescription.textContent = idea.description;
   dom.ideaReason.textContent = buildReasonText(idea, state, reasonMode);
-  dom.ideaTime.textContent = idea.estimatedLabel;
-  renderTags(dom.ideaLanguages, idea.languages || []);
-  renderTags(dom.ideaSkills, idea.skills || []);
+  dom.ideaTime.textContent = timeSummary.headline;
+  dom.ideaTimeReason.textContent = timeSummary.reason;
+  renderClickableTechStack(dom.ideaTechStack, idea.techStack || []);
   dom.ideaProblem.textContent = idea.problem;
   dom.ideaGoal.textContent = idea.goal;
   dom.ideaDoneCriteria.textContent = idea.doneCriteria;
@@ -716,10 +1033,10 @@ function initApp() {
   renderProfileSection(appState, false);
 
   if (appState.profileSaved) {
-    const initialIdea = selectRandomUniqueIdea(appState, appState.currentRecommendationId);
+    const initialIdea = selectRankedIdea(appState, appState.currentRecommendationId);
     appState.currentRecommendationId = initialIdea ? initialIdea.id : null;
     saveState(appState);
-    renderRecommendation(appState, initialIdea, "random");
+    renderRecommendation(appState, initialIdea, "ranked");
   }
 
   renderHistory(appState);
@@ -756,6 +1073,22 @@ dom.acceptDisclaimerBtn.addEventListener("click", async () => {
   }
 });
 
+dom.closeTechDialogBtn.addEventListener("click", () => {
+  if (dom.techInfoDialog) {
+    dom.techInfoDialog.close();
+  }
+});
+
+dom.profileTrack.addEventListener("change", updateCustomTrackVisibility);
+
+dom.skillCheckboxGrid.addEventListener("change", () => {
+  syncTextFromCheckboxes();
+});
+
+dom.profileSkills.addEventListener("input", () => {
+  syncCheckboxesFromText(dom.profileSkills.value);
+});
+
 dom.toggleProfileBtn.addEventListener("click", () => {
   const shouldOpen = dom.profileForm.hidden;
   renderProfileSection(appState, shouldOpen);
@@ -763,23 +1096,27 @@ dom.toggleProfileBtn.addEventListener("click", () => {
 
 dom.profileForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  syncTextFromCheckboxes();
+
   appState.profile = {
     timeAmount: Math.max(1, Number(dom.profileTimeAmount.value) || 3),
     timeUnit: dom.profileTimeUnit.value === "week" ? "week" : "day",
-    track: dom.profileTrack.value || "general",
     level: Number(dom.profileLevel.value) || 1,
+    track: dom.profileTrack.value || "general",
+    customTrackText: dom.profileCustomTrack.value.trim(),
     skillsText: dom.profileSkills.value.trim(),
-    customGoal: dom.profileCustomGoal.value.trim()
+    personalNote: dom.profilePersonalNote.value.trim()
   };
   appState.profileSaved = true;
+  appState.seenIds = [];
 
-  const pickedIdea = selectRandomUniqueIdea(appState, appState.currentRecommendationId);
+  const pickedIdea = selectRankedIdea(appState, null);
   appState.currentRecommendationId = pickedIdea ? pickedIdea.id : null;
   saveState(appState);
 
   renderProfileSection(appState, false);
-  renderRecommendation(appState, pickedIdea, "random");
-  showFeedback("บันทึกข้อมูลส่วนตัวของคุณเรียบร้อยแล้ว! ข้อมูลนี้เห็นได้เฉพาะคุณคนเดียว");
+  renderRecommendation(appState, pickedIdea, "ranked");
+  showFeedback("บันทึกข้อมูลส่วนตัวและซิงก์ไอเดียให้ตรงกับสายงาน ทักษะ และเวลาของคุณเรียบร้อยแล้ว");
 });
 
 dom.startBtn.addEventListener("click", () => {
@@ -834,7 +1171,7 @@ dom.saveBtn.addEventListener("click", () => {
   saveState(appState);
   renderRecommendation(appState, nextIdea, "random");
   renderHistory(appState);
-  showFeedback("บันทึกไว้ใน 'สนใจ / ทำภายหลัง' แล้ว และสุ่มโปรเจกต์ใหม่ให้แทน");
+  showFeedback("บันทึกไว้ใน 'สนใจ / ทำภายหลัง' แล้ว และสุ่มโปรเจกต์ใหม่ที่ตรงโปรไฟล์ให้แทน");
 });
 
 dom.clearHistoryBtn.addEventListener("click", () => {
@@ -847,6 +1184,7 @@ dom.cancelClearBtn.addEventListener("click", () => {
 
 dom.confirmClearBtn.addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem("nextcode-state-v3");
   localStorage.removeItem("nextcode-state-v2");
   localStorage.removeItem("nextcode-state-v1");
   const freshState = createInitialState();
