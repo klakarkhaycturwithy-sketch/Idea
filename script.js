@@ -59,7 +59,10 @@ const dom = {
   profileHours: document.getElementById("profile-weekly-hours"),
   profileMaxDiff: document.getElementById("profile-max-difficulty"),
   profileFocus: document.getElementById("profile-focus-category"),
-  profilePrior: document.getElementById("profile-prior-work")
+  profilePrior: document.getElementById("profile-prior-work"),
+  installAppBtn: document.getElementById("install-app-btn"),
+  installGuideDialog: document.getElementById("install-guide-dialog"),
+  closeInstallDialogBtn: document.getElementById("close-install-dialog-btn")
 };
 
 function createInitialState() {
@@ -549,5 +552,44 @@ dom.confirmClearBtn.addEventListener("click", () => {
   dom.confirmDialog.close();
   showFeedback("ล้างประวัติทั้งหมดเรียบร้อยแล้ว");
 });
+
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (dom.installAppBtn) {
+    dom.installAppBtn.textContent = "ติดตั้งลงมือถือ";
+  }
+});
+
+if (dom.installAppBtn) {
+  dom.installAppBtn.addEventListener("click", async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice && choice.outcome === "accepted") {
+        showFeedback("กำลังติดตั้ง NextCode ลงหน้าจอหลักของคุณ!");
+      }
+      return;
+    }
+    if (dom.installGuideDialog) {
+      dom.installGuideDialog.showModal();
+    }
+  });
+}
+
+if (dom.closeInstallDialogBtn && dom.installGuideDialog) {
+  dom.closeInstallDialogBtn.addEventListener("click", () => {
+    dom.installGuideDialog.close();
+  });
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
 
 initApp();

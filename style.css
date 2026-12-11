@@ -65,6 +65,13 @@ body {
   margin-top: 2px;
 }
 
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 .status-pill {
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
@@ -483,6 +490,16 @@ body {
   gap: 10px;
 }
 
+.install-steps-list {
+  padding-left: 20px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
 @media (max-width: 860px) {
   .page-layout {
     grid-template-columns: 1fr;
@@ -491,5 +508,46 @@ body {
   .meta-grid,
   .detail-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .header-inner {
+    padding: calc(16px + env(safe-area-inset-top)) 14px 16px;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .status-pill {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .recommendation-card,
+  .panel {
+    padding: 18px 14px;
+  }
+
+  .action-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .action-bar .btn {
+    min-height: 44px;
+    touch-action: manipulation;
+    text-align: center;
+  }
+
+  #start-btn,
+  #complete-btn {
+    grid-column: 1 / -1;
   }
 }

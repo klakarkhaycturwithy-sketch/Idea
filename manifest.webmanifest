@@ -1,0 +1,20 @@
+{
+  "name": "NextCode — โปรเจกต์ถัดไปของคุณ",
+  "short_name": "NextCode",
+  "description": "ระบบแนะนำและสุ่มโปรเจกต์ฝึกเขียนโค้ดส่วนตัว ใช้งานได้แม้ออฟไลน์",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#101520",
+  "theme_color": "#101520",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

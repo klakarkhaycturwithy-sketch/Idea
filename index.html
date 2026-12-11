@@ -2,8 +2,15 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101520" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NextCode" />
   <title>NextCode — โปรเจกต์ถัดไปของคุณ</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -16,10 +23,13 @@
         <h1>NextCode — โปรเจกต์ถัดไปของคุณ</h1>
         <p class="storage-notice">ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น และไม่ซิงก์ข้ามอุปกรณ์</p>
       </div>
-      <div class="status-pill" aria-live="polite">
-        <span id="status-summary">พร้อมแนะนำโปรเจกต์</span>
-        <div class="progress-track" aria-hidden="true">
-          <div id="overall-progress-fill" class="progress-fill"></div>
+      <div class="header-actions">
+        <button id="install-app-btn" type="button" class="btn btn-secondary btn-sm">ติดตั้งแอปมือถือ</button>
+        <div class="status-pill" aria-live="polite">
+          <span id="status-summary">พร้อมแนะนำโปรเจกต์</span>
+          <div class="progress-track" aria-hidden="true">
+            <div id="overall-progress-fill" class="progress-fill"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -164,6 +174,18 @@
     <div class="dialog-actions">
       <button id="cancel-clear-btn" type="button" class="btn btn-secondary">ยกเลิก</button>
       <button id="confirm-clear-btn" type="button" class="btn btn-danger">ลบประวัติทั้งหมด</button>
+    </div>
+  </dialog>
+
+  <dialog id="install-guide-dialog" class="confirm-dialog" aria-labelledby="install-dialog-title">
+    <h2 id="install-dialog-title">วิธีติดตั้ง NextCode ลงหน้าจอมือถือ</h2>
+    <p>เปิดลิงก์เว็บนี้ผ่านมือถือ (HTTPS) แล้วทำตามขั้นตอนของเครื่องคุณ:</p>
+    <ol class="install-steps-list">
+      <li><strong>Android (Chrome):</strong> กดเมนูจุด 3 จุดมุมขวาบน &rarr; เลือก <strong>ติดตั้งแอป (Install app)</strong> หรือ <strong>เพิ่มลงหน้าจอหลัก</strong></li>
+      <li><strong>iPhone / iPad (Safari):</strong> กดปุ่ม <strong>แชร์ (Share)</strong> ด้านล่าง &rarr; เลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong></li>
+    </ol>
+    <div class="dialog-actions">
+      <button id="close-install-dialog-btn" type="button" class="btn btn-primary">เข้าใจแล้ว</button>
     </div>
   </dialog>
 
