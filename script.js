@@ -1437,9 +1437,20 @@ if (dom.installAppBtn) {
 }
 
 if ("serviceWorker" in navigator) {
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let swRefreshing = false;
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || swRefreshing) {
+      return;
+    }
+    swRefreshing = true;
+    window.location.reload();
+  });
+
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("./sw.js")
+      .register("./sw.js", { updateViaCache: "none" })
       .then((registration) => registration.update().catch(() => {}))
       .catch(() => {});
   });
