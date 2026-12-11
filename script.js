@@ -1,16 +1,37 @@
-const STORAGE_KEY = "nextcode-state-v2";
+const STORAGE_KEY = "nextcode-state-v3";
 
 const CATEGORY_LABELS = {
-  web: "เว็บ (HTML/CSS/JS)",
+  web: "เว็บ",
   python: "Python",
   ai: "พื้นฐาน AI",
   roblox: "Roblox Studio"
 };
 
+const LEVEL_LABELS = {
+  1: "Beginner (ผู้เริ่มต้น / มือใหม่)",
+  2: "Junior Developer (ระดับเริ่มต้นทำงาน)",
+  3: "Mid-Level Developer (ระดับกลาง)",
+  4: "Senior / Lead (ระดับอาวุโสและผู้นำ)"
+};
+
+const TRACK_LABELS = {
+  general: "ภาพรวมหลากหลายสายงาน",
+  frontend: "Frontend",
+  backend: "Backend / API",
+  fullstack: "Full-Stack",
+  python: "Python & Automation",
+  data: "Data / วิเคราะห์ข้อมูล",
+  ai: "AI / Machine Learning",
+  gamedev: "Game Dev (Roblox)"
+};
+
 const DEFAULT_PROFILE = {
-  weeklyHours: 20,
-  focusCategory: "balanced",
-  priorWork: "เว็บร้านค้าออนไลน์, เว็บข้อความรักพร้อม QR code, โปรเจกต์ AI agent, เคยลอง Roblox Studio"
+  timeAmount: 3,
+  timeUnit: "day",
+  track: "general",
+  level: 1,
+  skillsText: "",
+  customGoal: ""
 };
 
 const ALL_IDEAS = Array.isArray(window.NEXTCODE_IDEAS) ? window.NEXTCODE_IDEAS : [];
@@ -21,21 +42,31 @@ const dom = {
   musicToggleBtn: document.getElementById("music-toggle-btn"),
   installAppBtn: document.getElementById("install-app-btn"),
   statusSummary: document.getElementById("status-summary"),
-  progressFill: document.getElementById("overall-progress-fill"),
   tabDiscover: document.getElementById("tab-discover"),
   tabHistory: document.getElementById("tab-history"),
   myProjectsBadge: document.getElementById("my-projects-badge"),
   panelDiscover: document.getElementById("panel-discover"),
   panelHistory: document.getElementById("panel-history"),
+  toggleProfileBtn: document.getElementById("toggle-profile-btn"),
+  profileSummaryLine: document.getElementById("profile-summary-line"),
+  profileForm: document.getElementById("profile-form"),
+  profileTimeAmount: document.getElementById("profile-time-amount"),
+  profileTimeUnit: document.getElementById("profile-time-unit"),
+  profileTrack: document.getElementById("profile-track"),
+  profileLevel: document.getElementById("profile-level"),
+  profileSkills: document.getElementById("profile-skills"),
+  profileCustomGoal: document.getElementById("profile-custom-goal"),
+  profileGateCard: document.getElementById("profile-gate-card"),
+  ideaCardSection: document.getElementById("idea-card-section"),
   ideaTitle: document.getElementById("idea-title"),
   ideaCategory: document.getElementById("idea-category"),
   ideaDescription: document.getElementById("idea-description"),
   ideaReason: document.getElementById("idea-reason"),
   ideaTime: document.getElementById("idea-time"),
+  ideaLanguages: document.getElementById("idea-languages"),
   ideaSkills: document.getElementById("idea-skills"),
-  ideaTools: document.getElementById("idea-tools"),
   ideaProblem: document.getElementById("idea-problem"),
-  ideaMvp: document.getElementById("idea-mvp"),
+  ideaGoal: document.getElementById("idea-goal"),
   ideaDoneCriteria: document.getElementById("idea-done-criteria"),
   ideaExtension: document.getElementById("idea-extension"),
   startBtn: document.getElementById("start-btn"),
@@ -55,16 +86,13 @@ const dom = {
   cancelClearBtn: document.getElementById("cancel-clear-btn"),
   confirmClearBtn: document.getElementById("confirm-clear-btn"),
   welcomeDialog: document.getElementById("welcome-disclaimer-dialog"),
-  acceptDisclaimerBtn: document.getElementById("accept-disclaimer-btn"),
-  profileForm: document.getElementById("profile-form"),
-  profileHours: document.getElementById("profile-weekly-hours"),
-  profileFocus: document.getElementById("profile-focus-category"),
-  profilePrior: document.getElementById("profile-prior-work")
+  acceptDisclaimerBtn: document.getElementById("accept-disclaimer-btn")
 };
 
 function createInitialState() {
   return {
     profile: { ...DEFAULT_PROFILE },
+    profileSaved: false,
     startedIds: [],
     completedIds: [],
     skippedIds: [],
@@ -77,18 +105,15 @@ function createInitialState() {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("nextcode-state-v1");
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       return createInitialState();
     }
     const parsed = JSON.parse(raw);
-    const startedIds = Array.isArray(parsed.startedIds) ? [...parsed.startedIds] : [];
-    if (parsed.activeId && !startedIds.includes(parsed.activeId)) {
-      startedIds.push(parsed.activeId);
-    }
     return {
       profile: { ...DEFAULT_PROFILE, ...(parsed.profile || {}) },
-      startedIds,
+      profileSaved: Boolean(parsed.profileSaved),
+      startedIds: Array.isArray(parsed.startedIds) ? parsed.startedIds : [],
       completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
       skippedIds: Array.isArray(parsed.skippedIds) ? parsed.skippedIds : [],
       savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
@@ -109,61 +134,64 @@ function findIdeaById(ideaId) {
   return ALL_IDEAS.find((idea) => idea.id === ideaId) || null;
 }
 
-function getTargetDifficulty(state) {
-  const completedCount = state.completedIds.length;
-  if (completedCount < 3) {
-    return 1;
-  }
-  if (completedCount < 8) {
-    return 2;
-  }
-  return 3;
+function getWeeklyHours(profile) {
+  const amount = Math.max(1, Number(profile.timeAmount) || 3);
+  return profile.timeUnit === "day" ? amount * 7 : amount;
 }
 
-function getRecentCategories(state) {
-  return state.completedIds
-    .slice(-2)
-    .map((id) => findIdeaById(id))
-    .filter(Boolean)
-    .map((idea) => idea.category);
+function parseUserSkillTokens(skillsText) {
+  return (skillsText || "")
+    .toLowerCase()
+    .split(/[,/|\s]+/)
+    .map((token) => token.trim())
+    .filter((token) => token.length > 1);
 }
 
 function scoreIdea(idea, state) {
   let score = 50;
-  const targetDifficulty = getTargetDifficulty(state);
-  score -= Math.abs(idea.difficulty - targetDifficulty) * 14;
+  const userLevel = Number(state.profile.level) || 1;
+  const levelDiff = idea.difficulty - userLevel;
 
-  if (idea.estimatedHours <= state.profile.weeklyHours) {
-    score += 12;
-  } else {
-    score -= 14;
-  }
-
-  const focusCategory = state.profile.focusCategory;
-  if (focusCategory !== "balanced" && idea.category === focusCategory) {
+  if (levelDiff === 0) {
     score += 24;
+  } else if (levelDiff === 1) {
+    score += 14;
+  } else if (levelDiff === -1) {
+    score += 8;
+  } else {
+    score -= Math.abs(levelDiff) * 18;
   }
 
-  const recentCategories = getRecentCategories(state);
-  const repeatedSameCategory =
-    recentCategories.length === 2 &&
-    recentCategories[0] === recentCategories[1] &&
-    recentCategories[0] === idea.category;
+  const track = state.profile.track || "general";
+  const ideaTracks = Array.isArray(idea.tracks) ? idea.tracks : [];
+  if (track !== "general") {
+    if (ideaTracks.includes(track)) {
+      score += 28;
+    } else {
+      score -= 12;
+    }
+  }
 
-  if (focusCategory === "balanced" && repeatedSameCategory) {
-    score -= 22;
-  } else if (focusCategory === "balanced" && !recentCategories.includes(idea.category)) {
+  const userTokens = parseUserSkillTokens(state.profile.skillsText);
+  if (userTokens.length > 0) {
+    const combinedText = [...(idea.languages || []), ...(idea.skills || [])]
+      .join(" ")
+      .toLowerCase();
+    const matchedCount = userTokens.filter((token) => combinedText.includes(token)).length;
+    score += Math.min(20, matchedCount * 7);
+  }
+
+  const weeklyHours = getWeeklyHours(state.profile);
+  if (idea.estimatedHours <= weeklyHours) {
     score += 10;
+  } else {
+    score -= 12;
   }
 
   const skipIndex = state.skippedIds.lastIndexOf(idea.id);
   if (skipIndex !== -1) {
     const recency = state.skippedIds.length - skipIndex;
-    score -= Math.max(12, 45 - recency * 5);
-  }
-
-  if (state.seenIds.includes(idea.id)) {
-    score -= 18;
+    score -= Math.max(10, 40 - recency * 5);
   }
 
   return score;
@@ -184,13 +212,31 @@ function getFreshPool(state, excludeId) {
   return resetPool.length > 0 ? resetPool : basePool;
 }
 
+function filterPoolForProfile(pool, state) {
+  const userLevel = Number(state.profile.level) || 1;
+  const track = state.profile.track || "general";
+
+  const trackAndLevelMatches = pool.filter((idea) => {
+    const levelFit = idea.difficulty <= userLevel + 1 && idea.difficulty >= Math.max(1, userLevel - 1);
+    const trackFit = track === "general" || (idea.tracks && idea.tracks.includes(track));
+    return levelFit && trackFit;
+  });
+  if (trackAndLevelMatches.length > 0) {
+    return trackAndLevelMatches;
+  }
+
+  const levelMatches = pool.filter((idea) => Math.abs(idea.difficulty - userLevel) <= 1);
+  return levelMatches.length > 0 ? levelMatches : pool;
+}
+
 function selectRandomUniqueIdea(state, excludeId = null) {
   if (ALL_IDEAS.length === 0) {
     return null;
   }
-  const pool = getFreshPool(state, excludeId);
-  const randomIndex = Math.floor(Math.random() * pool.length);
-  const chosen = pool[randomIndex] || null;
+  const freshPool = getFreshPool(state, excludeId);
+  const targetedPool = filterPoolForProfile(freshPool, state);
+  const randomIndex = Math.floor(Math.random() * targetedPool.length);
+  const chosen = targetedPool[randomIndex] || null;
   if (chosen && !state.seenIds.includes(chosen.id)) {
     state.seenIds.push(chosen.id);
   }
@@ -201,8 +247,8 @@ function selectRankedIdea(state, excludeId = null) {
   if (ALL_IDEAS.length === 0) {
     return null;
   }
-  const pool = getFreshPool(state, excludeId);
-  const ranked = pool
+  const freshPool = getFreshPool(state, excludeId);
+  const ranked = freshPool
     .map((idea) => ({ idea, score: scoreIdea(idea, state) }))
     .sort((first, second) => second.score - first.score);
 
@@ -214,13 +260,14 @@ function selectRankedIdea(state, excludeId = null) {
 }
 
 function buildReasonText(idea, state, reasonMode = "random") {
+  const trackLabel = TRACK_LABELS[state.profile.track] || "สายงานที่เลือก";
   if (reasonMode === "history") {
-    return "เปิดดูโปรเจกต์ที่อยู่ในรายการของคุณ — สามารถศึกษาต่อยอดและอัปเดตสถานะได้ทันที";
+    return "เปิดดูโปรเจกต์ที่อยู่ในรายการของคุณ — สามารถศึกษาต่อยอดและอัปเดตสถานะได้ตลอดเวลา";
   }
   if (reasonMode === "ranked") {
-    return `ระบบคัดเลือกให้เหมาะกับพื้นฐานและเวลาฝึก ${state.profile.weeklyHours} ชม./สัปดาห์ โดยไม่ซ้ำกับโปรเจกต์ที่ผ่านมา`;
+    return `คัดให้สอดคล้องกับสายงาน${trackLabel}, เวลาฝึก ${state.profile.timeAmount} ชม./${state.profile.timeUnit === "day" ? "วัน" : "สัปดาห์"} และทักษะที่คุณระบุ`;
   }
-  return `สุ่มมาให้ใหม่แบบไม่ซ้ำรอบเดิมในหมวด${CATEGORY_LABELS[idea.category] || idea.category} — นำโจทย์นี้ไปค้นคว้าและต่อยอดด้วยตัวเองได้เลย`;
+  return `สุ่มไอเดียใหม่แบบไม่ซ้ำรอบเดิมตามโปรไฟล์สายงาน${trackLabel} เพื่อให้นำไปค้นคว้าและต่อยอดด้วยตัวเอง`;
 }
 
 function renderTags(container, labels) {
@@ -253,11 +300,45 @@ function switchTab(target) {
   dom.panelHistory.hidden = showDiscover;
 }
 
+function renderProfileSection(state, forceOpen = false) {
+  dom.profileTimeAmount.value = String(state.profile.timeAmount || 3);
+  dom.profileTimeUnit.value = state.profile.timeUnit || "day";
+  dom.profileTrack.value = state.profile.track || "general";
+  dom.profileLevel.value = String(state.profile.level || 1);
+  dom.profileSkills.value = state.profile.skillsText || "";
+  dom.profileCustomGoal.value = state.profile.customGoal || "";
+
+  if (!state.profileSaved) {
+    dom.profileForm.hidden = false;
+    dom.profileSummaryLine.hidden = true;
+    dom.toggleProfileBtn.hidden = true;
+    dom.profileGateCard.hidden = false;
+    dom.ideaCardSection.hidden = true;
+    return;
+  }
+
+  const unitText = state.profile.timeUnit === "day" ? "ชม./วัน" : "ชม./สัปดาห์";
+  const trackText = TRACK_LABELS[state.profile.track] || "ทั่วไป";
+  const levelText = LEVEL_LABELS[state.profile.level] || "Beginner";
+  dom.profileSummaryLine.textContent =
+    `สายงาน: ${trackText} · เวลา: ${state.profile.timeAmount} ${unitText} · ระดับ: ${levelText} · ทักษะ: ${state.profile.skillsText}`;
+
+  dom.profileForm.hidden = !forceOpen;
+  dom.profileSummaryLine.hidden = forceOpen;
+  dom.toggleProfileBtn.hidden = false;
+  dom.toggleProfileBtn.textContent = forceOpen ? "ซ่อนฟอร์ม" : "แก้ไขข้อมูลส่วนตัว";
+  dom.profileGateCard.hidden = true;
+  dom.ideaCardSection.hidden = false;
+}
+
 function renderRecommendation(state, idea, reasonMode = "random") {
+  if (!state.profileSaved) {
+    return;
+  }
   if (!idea) {
-    dom.ideaTitle.textContent = "คุณสำรวจไอเดียครบทุกโปรเจกต์แล้ว!";
-    dom.ideaDescription.textContent = "สามารถกดสุ่มรอบใหม่หรือดูโปรเจกต์ที่เก็บไว้ในแท็บ 'โปรเจกต์ของฉัน' ได้";
-    dom.ideaReason.textContent = "ครบทุกไอเดียในคลัง";
+    dom.ideaTitle.textContent = "ไม่มีไอเดียที่ตรงเงื่อนไขเพิ่มเติมในรอบนี้";
+    dom.ideaDescription.textContent = "ลองกด 'สุ่มโปรเจกต์ใหม่' หรือแก้สายงาน/ทักษะในข้อมูลส่วนตัวด้านบนได้";
+    dom.ideaReason.textContent = "พร้อมเริ่มรอบใหม่ได้เสมอ";
     return;
   }
 
@@ -266,10 +347,10 @@ function renderRecommendation(state, idea, reasonMode = "random") {
   dom.ideaDescription.textContent = idea.description;
   dom.ideaReason.textContent = buildReasonText(idea, state, reasonMode);
   dom.ideaTime.textContent = idea.estimatedLabel;
-  renderTags(dom.ideaSkills, idea.skills);
-  renderTags(dom.ideaTools, idea.freeTools);
+  renderTags(dom.ideaLanguages, idea.languages || []);
+  renderTags(dom.ideaSkills, idea.skills || []);
   dom.ideaProblem.textContent = idea.problem;
-  dom.ideaMvp.textContent = idea.mvp;
+  dom.ideaGoal.textContent = idea.goal;
   dom.ideaDoneCriteria.textContent = idea.doneCriteria;
   dom.ideaExtension.textContent = idea.nextExtension;
 }
@@ -299,18 +380,20 @@ function makeSmallButton(label, className, onClick) {
 }
 
 function renderHistory(state) {
-  const completedCount = state.completedIds.length;
-  const totalCount = ALL_IDEAS.length || 1;
-  const percent = Math.round((completedCount / totalCount) * 100);
-  dom.progressFill.style.width = `${percent}%`;
-  dom.statusSummary.textContent = `เสร็จแล้ว ${completedCount} / ${totalCount} โปรเจกต์`;
+  const startedLen = state.startedIds.length;
+  const savedLen = state.savedIds.length;
+  const completedLen = state.completedIds.length;
+  const myTotal = startedLen + savedLen + completedLen;
 
-  const myTotal = state.startedIds.length + state.savedIds.length + state.completedIds.length;
   dom.myProjectsBadge.textContent = String(myTotal);
+  dom.statusSummary.textContent =
+    myTotal === 0
+      ? "เปิดรับไอเดียและต่อยอดได้ไม่จำกัด"
+      : `กำลังทำ ${startedLen} · สนใจ ${savedLen} · ต่อยอดแล้ว ${completedLen}`;
 
-  dom.startedCount.textContent = String(state.startedIds.length);
+  dom.startedCount.textContent = String(startedLen);
   dom.startedList.textContent = "";
-  if (state.startedIds.length === 0) {
+  if (startedLen === 0) {
     const emptyLi = document.createElement("li");
     emptyLi.className = "empty-state";
     emptyLi.textContent = "ยังไม่มีโปรเจกต์ที่เริ่มทำ";
@@ -335,9 +418,9 @@ function renderHistory(state) {
     });
   }
 
-  dom.savedCount.textContent = String(state.savedIds.length);
+  dom.savedCount.textContent = String(savedLen);
   dom.savedList.textContent = "";
-  if (state.savedIds.length === 0) {
+  if (savedLen === 0) {
     const emptyLi = document.createElement("li");
     emptyLi.className = "empty-state";
     emptyLi.textContent = "ยังไม่มีโปรเจกต์ที่สนใจบันทึกไว้";
@@ -364,12 +447,12 @@ function renderHistory(state) {
     });
   }
 
-  dom.completedCount.textContent = String(state.completedIds.length);
+  dom.completedCount.textContent = String(completedLen);
   dom.completedList.textContent = "";
-  if (state.completedIds.length === 0) {
+  if (completedLen === 0) {
     const emptyLi = document.createElement("li");
     emptyLi.className = "empty-state";
-    emptyLi.textContent = "ยังไม่มีโปรเจกต์ที่ทำเสร็จ";
+    emptyLi.textContent = "ยังไม่มีโปรเจกต์ที่บันทึกว่าทำเสร็จ";
     dom.completedList.appendChild(emptyLi);
   } else {
     [...state.completedIds].reverse().forEach((doneId) => {
@@ -389,12 +472,6 @@ function renderHistory(state) {
   }
 }
 
-function syncProfileForm(state) {
-  dom.profileHours.value = String(state.profile.weeklyHours);
-  dom.profileFocus.value = state.profile.focusCategory;
-  dom.profilePrior.value = state.profile.priorWork;
-}
-
 function markProjectCompleted(targetId) {
   if (!targetId) {
     return;
@@ -410,7 +487,7 @@ function markProjectCompleted(targetId) {
   saveState(appState);
   renderRecommendation(appState, nextIdea, "ranked");
   renderHistory(appState);
-  showFeedback("บันทึกว่าทำเสร็จแล้ว! ระบบจัดโปรเจกต์ถัดไปให้คุณเรียบร้อย");
+  showFeedback("บันทึกเข้าประวัติแล้ว! NextCode เสนอโปรเจกต์ใหม่เพื่อต่อยอดฝีมือให้เรียบร้อย");
 }
 
 /* ==================== SHOOTING STARS BACKGROUND ==================== */
@@ -527,7 +604,12 @@ const ambientAudio = {
   timerId: null,
   isPlaying: false,
   noteIndex: 0,
-  notes: [261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 349.23]
+  chords: [
+    [261.63, 329.63, 392.0],
+    [220.0, 261.63, 329.63],
+    [174.61, 220.0, 261.63],
+    [196.0, 246.94, 293.66]
+  ]
 };
 
 function updateMusicButton() {
@@ -539,32 +621,29 @@ function updateMusicButton() {
   dom.musicToggleBtn.setAttribute("aria-pressed", String(active));
 }
 
-function playSoftNote(freq) {
-  if (!ambientAudio.ctx || !ambientAudio.masterGain) {
+function playSoftChord(frequencies) {
+  if (!ambientAudio.ctx || !ambientAudio.masterGain || ambientAudio.ctx.state !== "running") {
     return;
   }
   const now = ambientAudio.ctx.currentTime;
-  const osc = ambientAudio.ctx.createOscillator();
-  const noteGain = ambientAudio.ctx.createGain();
+  frequencies.forEach((freq, idx) => {
+    const osc = ambientAudio.ctx.createOscillator();
+    const noteGain = ambientAudio.ctx.createGain();
+    osc.type = idx === 0 ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(freq, now);
 
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(freq, now);
+    noteGain.gain.setValueAtTime(0.0001, now);
+    noteGain.gain.linearRampToValueAtTime(idx === 0 ? 0.22 : 0.14, now + 0.7);
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
 
-  noteGain.gain.setValueAtTime(0.0001, now);
-  noteGain.gain.exponentialRampToValueAtTime(0.28, now + 0.6);
-  noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
-
-  osc.connect(noteGain);
-  noteGain.connect(ambientAudio.masterGain);
-  osc.start(now);
-  osc.stop(now + 2.9);
+    osc.connect(noteGain);
+    noteGain.connect(ambientAudio.masterGain);
+    osc.start(now);
+    osc.stop(now + 3.3);
+  });
 }
 
-function startAmbientMusic() {
-  if (appState.musicMuted || ambientAudio.isPlaying) {
-    updateMusicButton();
-    return;
-  }
+async function startAmbientMusic() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) {
     return;
@@ -572,33 +651,52 @@ function startAmbientMusic() {
   if (!ambientAudio.ctx) {
     ambientAudio.ctx = new AudioCtx();
     ambientAudio.masterGain = ambientAudio.ctx.createGain();
-    ambientAudio.masterGain.gain.value = 0.035;
+    ambientAudio.masterGain.gain.value = 0.22;
     ambientAudio.masterGain.connect(ambientAudio.ctx.destination);
   }
   if (ambientAudio.ctx.state === "suspended") {
-    ambientAudio.ctx.resume().catch(() => {});
+    try {
+      await ambientAudio.ctx.resume();
+    } catch {
+      return;
+    }
+  }
+
+  ambientAudio.masterGain.gain.setValueAtTime(0.22, ambientAudio.ctx.currentTime);
+  if (ambientAudio.timerId) {
+    clearInterval(ambientAudio.timerId);
   }
 
   ambientAudio.isPlaying = true;
-  playSoftNote(ambientAudio.notes[ambientAudio.noteIndex % ambientAudio.notes.length]);
+  playSoftChord(ambientAudio.chords[ambientAudio.noteIndex % ambientAudio.chords.length]);
   ambientAudio.noteIndex += 1;
 
   ambientAudio.timerId = window.setInterval(() => {
     if (!ambientAudio.isPlaying || appState.musicMuted) {
       return;
     }
-    playSoftNote(ambientAudio.notes[ambientAudio.noteIndex % ambientAudio.notes.length]);
+    playSoftChord(ambientAudio.chords[ambientAudio.noteIndex % ambientAudio.chords.length]);
     ambientAudio.noteIndex += 1;
-  }, 2400);
+  }, 3000);
 
   updateMusicButton();
 }
 
-function stopAmbientMusic() {
+async function stopAmbientMusic() {
   ambientAudio.isPlaying = false;
   if (ambientAudio.timerId) {
     clearInterval(ambientAudio.timerId);
     ambientAudio.timerId = null;
+  }
+  if (ambientAudio.ctx && ambientAudio.masterGain) {
+    ambientAudio.masterGain.gain.setValueAtTime(0, ambientAudio.ctx.currentTime);
+    if (ambientAudio.ctx.state === "running") {
+      try {
+        await ambientAudio.ctx.suspend();
+      } catch {
+        // ignore suspend errors
+      }
+    }
   }
   updateMusicButton();
 }
@@ -615,12 +713,15 @@ function initApp() {
     dom.installAppBtn.hidden = true;
   }
 
-  const initialIdea = selectRandomUniqueIdea(appState, appState.currentRecommendationId);
-  appState.currentRecommendationId = initialIdea ? initialIdea.id : null;
-  saveState(appState);
+  renderProfileSection(appState, false);
 
-  syncProfileForm(appState);
-  renderRecommendation(appState, initialIdea, "random");
+  if (appState.profileSaved) {
+    const initialIdea = selectRandomUniqueIdea(appState, appState.currentRecommendationId);
+    appState.currentRecommendationId = initialIdea ? initialIdea.id : null;
+    saveState(appState);
+    renderRecommendation(appState, initialIdea, "random");
+  }
+
   renderHistory(appState);
   updateMusicButton();
   initStarfield();
@@ -634,25 +735,51 @@ function initApp() {
 dom.tabDiscover.addEventListener("click", () => switchTab("discover"));
 dom.tabHistory.addEventListener("click", () => switchTab("history"));
 
-dom.musicToggleBtn.addEventListener("click", () => {
+dom.musicToggleBtn.addEventListener("click", async () => {
   if (ambientAudio.isPlaying && !appState.musicMuted) {
     appState.musicMuted = true;
     saveState(appState);
-    stopAmbientMusic();
+    await stopAmbientMusic();
     return;
   }
   appState.musicMuted = false;
   saveState(appState);
-  startAmbientMusic();
+  await startAmbientMusic();
 });
 
-dom.acceptDisclaimerBtn.addEventListener("click", () => {
+dom.acceptDisclaimerBtn.addEventListener("click", async () => {
   if (dom.welcomeDialog) {
     dom.welcomeDialog.close();
   }
   if (!appState.musicMuted) {
-    startAmbientMusic();
+    await startAmbientMusic();
   }
+});
+
+dom.toggleProfileBtn.addEventListener("click", () => {
+  const shouldOpen = dom.profileForm.hidden;
+  renderProfileSection(appState, shouldOpen);
+});
+
+dom.profileForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  appState.profile = {
+    timeAmount: Math.max(1, Number(dom.profileTimeAmount.value) || 3),
+    timeUnit: dom.profileTimeUnit.value === "week" ? "week" : "day",
+    track: dom.profileTrack.value || "general",
+    level: Number(dom.profileLevel.value) || 1,
+    skillsText: dom.profileSkills.value.trim(),
+    customGoal: dom.profileCustomGoal.value.trim()
+  };
+  appState.profileSaved = true;
+
+  const pickedIdea = selectRandomUniqueIdea(appState, appState.currentRecommendationId);
+  appState.currentRecommendationId = pickedIdea ? pickedIdea.id : null;
+  saveState(appState);
+
+  renderProfileSection(appState, false);
+  renderRecommendation(appState, pickedIdea, "random");
+  showFeedback("บันทึกข้อมูลส่วนตัวของคุณเรียบร้อยแล้ว! ข้อมูลนี้เห็นได้เฉพาะคุณคนเดียว");
 });
 
 dom.startBtn.addEventListener("click", () => {
@@ -710,21 +837,6 @@ dom.saveBtn.addEventListener("click", () => {
   showFeedback("บันทึกไว้ใน 'สนใจ / ทำภายหลัง' แล้ว และสุ่มโปรเจกต์ใหม่ให้แทน");
 });
 
-dom.profileForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  appState.profile = {
-    weeklyHours: Math.max(2, Number(dom.profileHours.value) || 20),
-    focusCategory: dom.profileFocus.value,
-    priorWork: dom.profilePrior.value.trim()
-  };
-  const nextIdea = selectRankedIdea(appState, appState.currentRecommendationId);
-  appState.currentRecommendationId = nextIdea ? nextIdea.id : null;
-  saveState(appState);
-  renderRecommendation(appState, nextIdea, "ranked");
-  switchTab("discover");
-  showFeedback("บันทึกโปรไฟล์ความสนใจและคัดไอเดียใหม่ให้แล้ว");
-});
-
 dom.clearHistoryBtn.addEventListener("click", () => {
   dom.confirmDialog.showModal();
 });
@@ -735,17 +847,15 @@ dom.cancelClearBtn.addEventListener("click", () => {
 
 dom.confirmClearBtn.addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem("nextcode-state-v2");
   localStorage.removeItem("nextcode-state-v1");
   const freshState = createInitialState();
   Object.assign(appState, freshState);
-  const firstIdea = selectRandomUniqueIdea(appState);
-  appState.currentRecommendationId = firstIdea ? firstIdea.id : null;
   saveState(appState);
-  syncProfileForm(appState);
-  renderRecommendation(appState, firstIdea, "random");
+  renderProfileSection(appState, true);
   renderHistory(appState);
   dom.confirmDialog.close();
-  showFeedback("ล้างประวัติทั้งหมดเรียบร้อยแล้ว");
+  switchTab("discover");
 });
 
 let deferredInstallPrompt = null;

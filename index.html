@@ -25,7 +25,7 @@
     <div class="header-inner">
       <div class="brand-group">
         <h1>NextCode — โปรเจกต์ถัดไปของคุณ</h1>
-        <p class="storage-notice">ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น และไม่ซิงก์ข้ามอุปกรณ์</p>
+        <p class="storage-notice">ข้อมูลเก็บในเครื่องนี้ เห็นได้เฉพาะคุณคนเดียว ไม่ซิงก์ข้ามอุปกรณ์</p>
       </div>
       <div class="header-actions">
         <button id="music-toggle-btn" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">
@@ -35,10 +35,7 @@
           ติดตั้งลงมือถือ
         </button>
         <div class="status-pill" aria-live="polite">
-          <span id="status-summary">พร้อมสุ่มโปรเจกต์</span>
-          <div class="progress-track" aria-hidden="true">
-            <div id="overall-progress-fill" class="progress-fill"></div>
-          </div>
+          <span id="status-summary">เปิดรับไอเดียได้ไม่จำกัด</span>
         </div>
       </div>
     </div>
@@ -68,67 +65,156 @@
       </button>
     </nav>
 
-    <section id="panel-discover" class="recommendation-card" role="tabpanel" aria-labelledby="tab-discover">
-      <div class="rec-header">
-        <div>
-          <p class="section-eyebrow">ไอเดียโปรเจกต์ที่สุ่มและคัดมาให้คุณ</p>
-          <h2 id="idea-title">กำลังสุ่มไอเดีย...</h2>
-        </div>
-        <span id="idea-category" class="badge badge-category">เว็บ</span>
-      </div>
-
-      <p id="idea-description" class="idea-description"></p>
-
-      <div class="reason-box">
-        <strong>แนวคิดเบื้องหลังไอเดียนี้:</strong>
-        <span id="idea-reason"></span>
-      </div>
-
-      <dl class="meta-grid">
-        <div class="meta-item">
-          <dt>เวลาโดยประมาณ</dt>
-          <dd id="idea-time"></dd>
-        </div>
-        <div class="meta-item">
-          <dt>เครื่องมือฟรีที่แนะนำ</dt>
-          <dd id="idea-tools" class="tag-list"></dd>
-        </div>
-        <div class="meta-item meta-item-wide">
-          <dt>ทักษะและหัวข้อที่ต้องไปศึกษาต่อ</dt>
-          <dd id="idea-skills" class="tag-list"></dd>
-        </div>
-      </dl>
-
-      <div class="detail-grid">
-        <div class="detail-block">
-          <h3>ปัญหาหรือประโยชน์ที่ได้</h3>
-          <p id="idea-problem"></p>
+    <section id="panel-discover" class="discover-stack" role="tabpanel" aria-labelledby="tab-discover">
+      <!-- ส่วนข้อมูลส่วนตัวอยู่ด้านบนสุดก่อนแสดงไอเดีย -->
+      <section class="panel profile-top-panel" aria-labelledby="profile-top-heading">
+        <div class="panel-header-compact">
+          <div>
+            <h2 id="profile-top-heading">ข้อมูลส่วนตัวของคุณ</h2>
+            <p class="profile-privacy-note">ข้อมูลนี้เก็บเฉพาะในเครื่องของคุณ คนอื่นไม่สามารถเห็นได้</p>
+          </div>
+          <button id="toggle-profile-btn" type="button" class="btn btn-secondary btn-sm" hidden>
+            แก้ไขข้อมูลส่วนตัว
+          </button>
         </div>
 
-        <div class="detail-block">
-          <h3>เป้าหมายของโปรเจกต์ (MVP)</h3>
-          <p id="idea-mvp"></p>
-        </div>
-      </div>
+        <p id="profile-summary-line" class="profile-summary-line" hidden></p>
 
-      <div class="spark-box">
-        <h3>โจทย์สำหรับค้นคว้าและต่อยอดด้วยตัวเอง</h3>
-        <p class="criteria-line"><strong>เกณฑ์ที่ถือว่าใช้งานได้จริง:</strong> <span id="idea-done-criteria"></span></p>
-        <p class="extension-line"><strong>แนวทางต่อยอด:</strong> <span id="idea-extension"></span></p>
-        <p class="self-research-note">
-          หมายเหตุ: ระบบนี้เสนอเฉพาะไอเดียและเป้าหมาย ไม่มีเฉลยวิธีทำ คุณต้องค้นคว้าและออกแบบโค้ดเอง
+        <form id="profile-form" class="profile-form-grid">
+          <div class="form-field">
+            <label for="profile-time-amount">เวลาที่สะดวกฝึกโดยประมาณ</label>
+            <div class="inline-input-group">
+              <input id="profile-time-amount" type="number" min="1" max="100" required value="3" />
+              <select id="profile-time-unit" aria-label="หน่วยเวลา">
+                <option value="day" selected>ชั่วโมง / วัน</option>
+                <option value="week">ชั่วโมง / สัปดาห์</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="profile-track">สายงานหรือแนวทางที่นำไปใช้</label>
+            <select id="profile-track" required>
+              <option value="general">ภาพรวมหลากหลายสายงาน</option>
+              <option value="frontend">Frontend (UI / เว็บหน้าบ้าน)</option>
+              <option value="backend">Backend / API &amp; Database</option>
+              <option value="fullstack">Full-Stack (หน้าบ้าน + หลังบ้าน)</option>
+              <option value="python">Python &amp; ระบบอัตโนมัติ</option>
+              <option value="data">Data / วิเคราะห์ข้อมูล</option>
+              <option value="ai">AI / Machine Learning</option>
+              <option value="gamedev">Game Dev (Roblox Studio)</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="profile-level">ระดับประสบการณ์ของคุณ (เพื่อจัดโจทย์ให้พัฒนาต่อได้)</label>
+            <select id="profile-level" required>
+              <option value="1">1. Beginner (ผู้เริ่มต้น / มือใหม่)</option>
+              <option value="2">2. Junior Developer (ระดับเริ่มต้นทำงาน)</option>
+              <option value="3">3. Mid-Level Developer (ระดับกลาง)</option>
+              <option value="4">4. Senior / Lead (ระดับอาวุโสและผู้นำ)</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="profile-skills">ทักษะหรือหัวข้อที่มี / อยากฝึก (กรอกเอง)</label>
+            <input
+              id="profile-skills"
+              type="text"
+              required
+              placeholder="เช่น HTML, CSS, React, Python, MySQL, Git, Luau"
+            />
+          </div>
+
+          <div class="form-field form-field-wide">
+            <label for="profile-custom-goal">รายละเอียดสายงานเพิ่มเติม (ถ้ามี)</label>
+            <input
+              id="profile-custom-goal"
+              type="text"
+              placeholder="เช่น อยากทำระบบหลังบ้าน, อยากฝึกสร้างเครื่องมือใช้เอง หรือเกม Roblox"
+            />
+          </div>
+
+          <div class="form-actions-wide">
+            <button id="save-profile-btn" type="submit" class="btn btn-primary">
+              บันทึกข้อมูลส่วนตัว (Save) และเสนอไอเดีย
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- กล่องแจ้งให้กรอกข้อมูลส่วนตัวก่อน -->
+      <section id="profile-gate-card" class="panel gate-card">
+        <h2>กรอกข้อมูลส่วนตัวด้านบนก่อนเริ่มรับไอเดีย</h2>
+        <p>
+          เมื่อระบุเวลาที่สะดวก สายงาน ระดับประสบการณ์ และทักษะของคุณแล้วกด <strong>บันทึกข้อมูลส่วนตัว (Save)</strong>
+          ระบบ NextCode จะสุ่มและคัดเลือกไอเดียโปรเจกต์ที่ตรงกับคุณขึ้นมาแสดงด้านล่างนี้ทันที
         </p>
-      </div>
+      </section>
 
-      <div class="action-bar" role="group" aria-label="การจัดการโปรเจกต์ที่แนะนำ">
-        <button id="start-btn" type="button" class="btn btn-primary">เริ่มโปรเจกต์นี้</button>
-        <button id="complete-btn" type="button" class="btn btn-success">ทำโปรเจกต์นี้เสร็จแล้ว</button>
-        <button id="random-btn" type="button" class="btn btn-secondary">สุ่มโปรเจกต์ใหม่</button>
-        <button id="next-btn" type="button" class="btn btn-secondary">เสนอโปรเจกต์ที่เหมาะสม</button>
-        <button id="save-btn" type="button" class="btn btn-ghost">บันทึกไว้ทำภายหลัง</button>
-      </div>
+      <!-- ส่วนแสดงไอเดียจาก NextCode (เปิดเมื่อกรอกและ Save ข้อมูลส่วนตัวแล้ว) -->
+      <section id="idea-card-section" class="recommendation-card" hidden>
+        <div class="rec-header">
+          <div>
+            <p class="section-eyebrow">โปรเจกต์ที่ NextCode สุ่มและแนะนำให้คุณ</p>
+            <h2 id="idea-title">กำลังสุ่มไอเดีย...</h2>
+          </div>
+          <span id="idea-category" class="badge badge-category">เว็บ</span>
+        </div>
 
-      <p id="feedback-banner" class="feedback-banner" role="status" aria-live="polite" hidden></p>
+        <p id="idea-description" class="idea-description"></p>
+
+        <div class="reason-box">
+          <strong>แนวคิดเบื้องหลังไอเดียนี้:</strong>
+          <span id="idea-reason"></span>
+        </div>
+
+        <dl class="meta-grid">
+          <div class="meta-item">
+            <dt>เวลาโดยประมาณ</dt>
+            <dd id="idea-time"></dd>
+          </div>
+          <div class="meta-item">
+            <dt>ภาษาโปรแกรมที่ใช้</dt>
+            <dd id="idea-languages" class="tag-list"></dd>
+          </div>
+          <div class="meta-item meta-item-wide">
+            <dt>ทักษะและหัวข้อที่เกี่ยวข้อง</dt>
+            <dd id="idea-skills" class="tag-list"></dd>
+          </div>
+        </dl>
+
+        <div class="detail-grid">
+          <div class="detail-block">
+            <h3>ปัญหาหรือประโยชน์ที่ได้</h3>
+            <p id="idea-problem"></p>
+          </div>
+
+          <div class="detail-block">
+            <h3>เป้าหมายของโปรเจกต์</h3>
+            <p id="idea-goal"></p>
+          </div>
+        </div>
+
+        <div class="spark-box">
+          <h3>โจทย์สำหรับค้นคว้าและต่อยอดด้วยตัวเอง</h3>
+          <p class="criteria-line"><strong>สิ่งที่ต้องทำให้ได้จริง:</strong> <span id="idea-done-criteria"></span></p>
+          <p class="extension-line"><strong>แนวทางต่อยอด:</strong> <span id="idea-extension"></span></p>
+          <p class="self-research-note">
+            หมายเหตุ: ระบบนี้เสนอเฉพาะไอเดียและเป้าหมาย ไม่มีเฉลยวิธีทำ คุณต้องค้นคว้าและคิดต่อยอดด้วยตัวเอง
+          </p>
+        </div>
+
+        <div class="action-bar" role="group" aria-label="การจัดการโปรเจกต์ที่แนะนำ">
+          <button id="start-btn" type="button" class="btn btn-primary">เริ่มโปรเจกต์นี้</button>
+          <button id="complete-btn" type="button" class="btn btn-success">ทำโปรเจกต์นี้เสร็จแล้ว</button>
+          <button id="random-btn" type="button" class="btn btn-secondary">สุ่มโปรเจกต์ใหม่</button>
+          <button id="next-btn" type="button" class="btn btn-secondary">เสนอโปรเจกต์ที่เหมาะสม</button>
+          <button id="save-btn" type="button" class="btn btn-ghost">บันทึกไว้ทำภายหลัง</button>
+        </div>
+
+        <p id="feedback-banner" class="feedback-banner" role="status" aria-live="polite" hidden></p>
+      </section>
     </section>
 
     <section id="panel-history" class="history-shell" role="tabpanel" aria-labelledby="tab-history" hidden>
@@ -155,47 +241,26 @@
           </div>
         </div>
       </div>
-
-      <div class="panel">
-        <details>
-          <summary class="profile-summary">โปรไฟล์ความสนใจและเวลาฝึก (ปรับแก้ได้)</summary>
-          <form id="profile-form" class="profile-form">
-            <div class="form-field">
-              <label for="profile-weekly-hours">เวลาฝึกต่อสัปดาห์ (ชั่วโมง)</label>
-              <input id="profile-weekly-hours" type="number" min="2" max="60" value="20" />
-            </div>
-
-            <div class="form-field">
-              <label for="profile-focus-category">หมวดที่อยากเน้นเป็นพิเศษ</label>
-              <select id="profile-focus-category">
-                <option value="balanced" selected>สมดุลทุกหมวดอัตโนมัติ</option>
-                <option value="web">เว็บ (HTML/CSS/JS)</option>
-                <option value="python">Python</option>
-                <option value="ai">พื้นฐาน AI</option>
-                <option value="roblox">Roblox Studio</option>
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label for="profile-prior-work">ผลงานเดิมที่เคยทำแล้ว (เพื่อเลี่ยงการซ้ำ)</label>
-              <textarea id="profile-prior-work" rows="3"></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-secondary btn-sm">บันทึกโปรไฟล์</button>
-          </form>
-        </details>
-      </div>
     </section>
   </main>
 
   <dialog id="welcome-disclaimer-dialog" class="confirm-dialog welcome-dialog" aria-labelledby="welcome-title">
     <h2 id="welcome-title">คำแนะนำก่อนใช้งาน NextCode</h2>
     <p>
-      เว็บและแอปนี้ทำหน้าที่<strong>สุ่มและเสนอไอเดียโปรเจกต์</strong> พร้อมเป้าหมายและแนวทางต่อยอดเท่านั้น
+      <strong>1. เสนอเฉพาะไอเดีย:</strong> เว็บและแอปนี้ทำหน้าที่สุ่มและแนะนำไอเดีย เป้าหมาย และภาษา/ทักษะที่เกี่ยวข้องเท่านั้น
+      <strong>ไม่มีขั้นตอนสอนทำหรือโค้ดสำเร็จรูป</strong> — คุณต้องค้นคว้า ออกแบบ และคิดต่อยอดด้วยตัวเอง
     </p>
     <p>
-      <strong>ไม่มีขั้นตอนสอนทำหรือโค้ดสำเร็จรูป</strong> — คุณจะต้องค้นคว้าข้อมูล ออกแบบโครงสร้าง และลงมือสร้างด้วยตัวเอง เพื่อพัฒนาทักษะการแก้ปัญหาอย่างแท้จริง
+      <strong>2. ความเป็นส่วนตัว:</strong> ข้อมูลส่วนตัวและประวัติทั้งหมดจะถูกบันทึกไว้ในเครื่องของคุณเท่านั้น
+      <strong>ผู้ใช้งานจะเห็นได้แค่คนเดียว คนอื่นไม่สามารถเห็นได้</strong>
     </p>
+    <div class="install-guide-box">
+      <strong>3. วิธีติดตั้งเป็นแอปลงมือถือ (ใช้งานออฟไลน์ได้):</strong>
+      <ul>
+        <li><strong>Android (Chrome):</strong> กดจุด 3 จุดมุมขวาบน &rarr; เลือก <strong>ติดตั้งแอป (Install app)</strong> หรือกดปุ่ม <em>ติดตั้งลงมือถือ</em></li>
+        <li><strong>iPhone / iPad (Safari):</strong> กดปุ่ม <strong>แชร์ (Share)</strong> ด้านล่าง &rarr; เลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong></li>
+      </ul>
+    </div>
     <div class="dialog-actions">
       <button id="accept-disclaimer-btn" type="button" class="btn btn-primary">รับทราบและเริ่มใช้งาน</button>
     </div>
@@ -203,7 +268,7 @@
 
   <dialog id="confirm-clear-dialog" class="confirm-dialog" aria-labelledby="dialog-title">
     <h2 id="dialog-title">ยืนยันการล้างประวัติทั้งหมด</h2>
-    <p>การดำเนินการนี้จะลบโปรเจกต์ที่เริ่มทำ งานที่ทำเสร็จ รายการที่บันทึกไว้ และประวัติการสุ่มทั้งหมดออกจากเบราว์เซอร์</p>
+    <p>การดำเนินการนี้จะลบโปรเจกต์ที่เริ่มทำ งานที่ทำเสร็จ รายการที่บันทึกไว้ และประวัติการสุ่มทั้งหมดออกจากเบราว์เซอร์ (ข้อมูลส่วนตัวที่ตั้งไว้จะถูกรีเซ็ตด้วย)</p>
     <div class="dialog-actions">
       <button id="cancel-clear-btn" type="button" class="btn btn-secondary">ยกเลิก</button>
       <button id="confirm-clear-btn" type="button" class="btn btn-danger">ลบประวัติทั้งหมด</button>
