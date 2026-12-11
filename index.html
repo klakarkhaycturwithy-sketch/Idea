@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#101520" />
+  <meta name="theme-color" content="#0b101b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NextCode" />
@@ -18,6 +18,9 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+  <div id="cursor-glow" aria-hidden="true"></div>
+
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-group">
@@ -25,9 +28,14 @@
         <p class="storage-notice">ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น และไม่ซิงก์ข้ามอุปกรณ์</p>
       </div>
       <div class="header-actions">
-        <button id="install-app-btn" type="button" class="btn btn-secondary btn-sm">ติดตั้งแอปมือถือ</button>
+        <button id="music-toggle-btn" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">
+          เพลง: ปิด
+        </button>
+        <button id="install-app-btn" type="button" class="btn btn-secondary btn-sm">
+          ติดตั้งลงมือถือ
+        </button>
         <div class="status-pill" aria-live="polite">
-          <span id="status-summary">พร้อมแนะนำโปรเจกต์</span>
+          <span id="status-summary">พร้อมสุ่มโปรเจกต์</span>
           <div class="progress-track" aria-hidden="true">
             <div id="overall-progress-fill" class="progress-fill"></div>
           </div>
@@ -36,12 +44,35 @@
     </div>
   </header>
 
-  <main class="page-layout">
-    <section class="recommendation-card" aria-labelledby="rec-heading">
+  <main class="app-shell">
+    <nav class="view-tabs" role="tablist" aria-label="สลับหน้าหลักและประวัติโปรเจกต์">
+      <button
+        id="tab-discover"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-discover"
+        class="tab-btn is-active"
+      >
+        สุ่มไอเดียโปรเจกต์
+      </button>
+      <button
+        id="tab-history"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-history"
+        class="tab-btn"
+      >
+        โปรเจกต์ของฉัน (<span id="my-projects-badge">0</span>)
+      </button>
+    </nav>
+
+    <section id="panel-discover" class="recommendation-card" role="tabpanel" aria-labelledby="tab-discover">
       <div class="rec-header">
         <div>
-          <p id="rec-heading" class="section-eyebrow">โปรเจกต์ที่แนะนำให้ทำต่อ</p>
-          <h2 id="idea-title">กำลังโหลดคำแนะนำ...</h2>
+          <p class="section-eyebrow">ไอเดียโปรเจกต์ที่สุ่มและคัดมาให้คุณ</p>
+          <h2 id="idea-title">กำลังสุ่มไอเดีย...</h2>
         </div>
         <span id="idea-category" class="badge badge-category">เว็บ</span>
       </div>
@@ -49,26 +80,22 @@
       <p id="idea-description" class="idea-description"></p>
 
       <div class="reason-box">
-        <strong>เหตุผลที่ระบบเลือกให้คุณ:</strong>
+        <strong>แนวคิดเบื้องหลังไอเดียนี้:</strong>
         <span id="idea-reason"></span>
       </div>
 
       <dl class="meta-grid">
         <div class="meta-item">
-          <dt>ระดับความยาก</dt>
-          <dd id="idea-difficulty"></dd>
-        </div>
-        <div class="meta-item">
           <dt>เวลาโดยประมาณ</dt>
           <dd id="idea-time"></dd>
         </div>
         <div class="meta-item">
-          <dt>ทักษะที่ใช้</dt>
-          <dd id="idea-skills" class="tag-list"></dd>
-        </div>
-        <div class="meta-item">
-          <dt>เครื่องมือฟรี</dt>
+          <dt>เครื่องมือฟรีที่แนะนำ</dt>
           <dd id="idea-tools" class="tag-list"></dd>
+        </div>
+        <div class="meta-item meta-item-wide">
+          <dt>ทักษะและหัวข้อที่ต้องไปศึกษาต่อ</dt>
+          <dd id="idea-skills" class="tag-list"></dd>
         </div>
       </dl>
 
@@ -76,74 +103,66 @@
         <div class="detail-block">
           <h3>ปัญหาหรือประโยชน์ที่ได้</h3>
           <p id="idea-problem"></p>
-          <h3>ขอบเขตผลงานรุ่นแรก (MVP)</h3>
-          <p id="idea-mvp"></p>
         </div>
 
         <div class="detail-block">
-          <h3>แผนงานเป็นขั้น ๆ</h3>
-          <ol id="idea-steps" class="step-list"></ol>
+          <h3>เป้าหมายของโปรเจกต์ (MVP)</h3>
+          <p id="idea-mvp"></p>
         </div>
       </div>
 
-      <div class="first-step-box">
-        <h3>เริ่มขั้นแรก</h3>
-        <p id="idea-first-step"></p>
-        <p class="criteria-line"><strong>เกณฑ์ว่าทำเสร็จ:</strong> <span id="idea-done-criteria"></span></p>
-        <p class="extension-line"><strong>ไอเดียต่อยอด:</strong> <span id="idea-extension"></span></p>
+      <div class="spark-box">
+        <h3>โจทย์สำหรับค้นคว้าและต่อยอดด้วยตัวเอง</h3>
+        <p class="criteria-line"><strong>เกณฑ์ที่ถือว่าใช้งานได้จริง:</strong> <span id="idea-done-criteria"></span></p>
+        <p class="extension-line"><strong>แนวทางต่อยอด:</strong> <span id="idea-extension"></span></p>
+        <p class="self-research-note">
+          หมายเหตุ: ระบบนี้เสนอเฉพาะไอเดียและเป้าหมาย ไม่มีเฉลยวิธีทำ คุณต้องค้นคว้าและออกแบบโค้ดเอง
+        </p>
       </div>
 
       <div class="action-bar" role="group" aria-label="การจัดการโปรเจกต์ที่แนะนำ">
         <button id="start-btn" type="button" class="btn btn-primary">เริ่มโปรเจกต์นี้</button>
         <button id="complete-btn" type="button" class="btn btn-success">ทำโปรเจกต์นี้เสร็จแล้ว</button>
-        <button id="next-btn" type="button" class="btn btn-secondary">เสนอโปรเจกต์อื่น</button>
-        <button id="random-btn" type="button" class="btn btn-secondary">สุ่มโปรเจกต์</button>
-        <button id="easier-btn" type="button" class="btn btn-secondary">ยากเกินไป</button>
+        <button id="random-btn" type="button" class="btn btn-secondary">สุ่มโปรเจกต์ใหม่</button>
+        <button id="next-btn" type="button" class="btn btn-secondary">เสนอโปรเจกต์ที่เหมาะสม</button>
         <button id="save-btn" type="button" class="btn btn-ghost">บันทึกไว้ทำภายหลัง</button>
       </div>
 
       <p id="feedback-banner" class="feedback-banner" role="status" aria-live="polite" hidden></p>
     </section>
 
-    <aside class="sidebar-column" aria-label="โปรเจกต์ของฉันและการตั้งค่า">
-      <section class="panel" aria-labelledby="my-projects-heading">
+    <section id="panel-history" class="history-shell" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <div class="panel">
         <div class="panel-header">
-          <h2 id="my-projects-heading">โปรเจกต์ของฉัน</h2>
+          <h2>โปรเจกต์ของฉันและประวัติทั้งหมด</h2>
           <button id="clear-history-btn" type="button" class="btn btn-danger-outline btn-sm">ล้างประวัติ</button>
         </div>
 
-        <div class="my-section">
-          <h3>กำลังทำอยู่</h3>
-          <div id="active-project-slot" class="empty-state">ยังไม่ได้เริ่มโปรเจกต์ใด</div>
-        </div>
+        <div class="history-grid">
+          <div class="my-section">
+            <h3>เริ่มทำ / กำลังทำอยู่ (<span id="started-count">0</span>)</h3>
+            <ul id="started-list" class="compact-list"></ul>
+          </div>
 
-        <div class="my-section">
-          <h3>บันทึกไว้ทำภายหลัง (<span id="saved-count">0</span>)</h3>
-          <ul id="saved-list" class="compact-list"></ul>
-        </div>
+          <div class="my-section">
+            <h3>สนใจ / บันทึกไว้ทำภายหลัง (<span id="saved-count">0</span>)</h3>
+            <ul id="saved-list" class="compact-list"></ul>
+          </div>
 
-        <div class="my-section">
-          <h3>ทำเสร็จแล้ว (<span id="completed-count">0</span>)</h3>
-          <ul id="completed-list" class="compact-list"></ul>
+          <div class="my-section">
+            <h3>ทำเสร็จแล้ว (<span id="completed-count">0</span>)</h3>
+            <ul id="completed-list" class="compact-list"></ul>
+          </div>
         </div>
-      </section>
+      </div>
 
-      <section class="panel" aria-labelledby="profile-heading">
+      <div class="panel">
         <details>
-          <summary id="profile-heading" class="profile-summary">โปรไฟล์ทักษะและประวัติเดิม (ปรับแก้ได้)</summary>
+          <summary class="profile-summary">โปรไฟล์ความสนใจและเวลาฝึก (ปรับแก้ได้)</summary>
           <form id="profile-form" class="profile-form">
             <div class="form-field">
               <label for="profile-weekly-hours">เวลาฝึกต่อสัปดาห์ (ชั่วโมง)</label>
               <input id="profile-weekly-hours" type="number" min="2" max="60" value="20" />
-            </div>
-
-            <div class="form-field">
-              <label for="profile-max-difficulty">ระดับความท้าทายสูงสุดที่ต้องการ</label>
-              <select id="profile-max-difficulty">
-                <option value="1">ระดับ 1 — เริ่มต้น</option>
-                <option value="2">ระดับ 2 — กลาง</option>
-                <option value="3" selected>ระดับ 3 — ท้าทาย</option>
-              </select>
             </div>
 
             <div class="form-field">
@@ -165,28 +184,29 @@
             <button type="submit" class="btn btn-secondary btn-sm">บันทึกโปรไฟล์</button>
           </form>
         </details>
-      </section>
-    </aside>
+      </div>
+    </section>
   </main>
 
-  <dialog id="confirm-clear-dialog" class="confirm-dialog" aria-labelledby="dialog-title">
-    <h2 id="dialog-title">ยืนยันการล้างประวัติทั้งหมด</h2>
-    <p>การดำเนินการนี้จะลบงานที่กำลังทำ งานที่ทำเสร็จ รายการที่บันทึกไว้ และประวัติการข้ามทั้งหมดออกจากเบราว์เซอร์</p>
+  <dialog id="welcome-disclaimer-dialog" class="confirm-dialog welcome-dialog" aria-labelledby="welcome-title">
+    <h2 id="welcome-title">คำแนะนำก่อนใช้งาน NextCode</h2>
+    <p>
+      เว็บและแอปนี้ทำหน้าที่<strong>สุ่มและเสนอไอเดียโปรเจกต์</strong> พร้อมเป้าหมายและแนวทางต่อยอดเท่านั้น
+    </p>
+    <p>
+      <strong>ไม่มีขั้นตอนสอนทำหรือโค้ดสำเร็จรูป</strong> — คุณจะต้องค้นคว้าข้อมูล ออกแบบโครงสร้าง และลงมือสร้างด้วยตัวเอง เพื่อพัฒนาทักษะการแก้ปัญหาอย่างแท้จริง
+    </p>
     <div class="dialog-actions">
-      <button id="cancel-clear-btn" type="button" class="btn btn-secondary">ยกเลิก</button>
-      <button id="confirm-clear-btn" type="button" class="btn btn-danger">ลบประวัติทั้งหมด</button>
+      <button id="accept-disclaimer-btn" type="button" class="btn btn-primary">รับทราบและเริ่มใช้งาน</button>
     </div>
   </dialog>
 
-  <dialog id="install-guide-dialog" class="confirm-dialog" aria-labelledby="install-dialog-title">
-    <h2 id="install-dialog-title">วิธีติดตั้ง NextCode ลงหน้าจอมือถือ</h2>
-    <p>เปิดลิงก์เว็บนี้ผ่านมือถือ (HTTPS) แล้วทำตามขั้นตอนของเครื่องคุณ:</p>
-    <ol class="install-steps-list">
-      <li><strong>Android (Chrome):</strong> กดเมนูจุด 3 จุดมุมขวาบน &rarr; เลือก <strong>ติดตั้งแอป (Install app)</strong> หรือ <strong>เพิ่มลงหน้าจอหลัก</strong></li>
-      <li><strong>iPhone / iPad (Safari):</strong> กดปุ่ม <strong>แชร์ (Share)</strong> ด้านล่าง &rarr; เลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong></li>
-    </ol>
+  <dialog id="confirm-clear-dialog" class="confirm-dialog" aria-labelledby="dialog-title">
+    <h2 id="dialog-title">ยืนยันการล้างประวัติทั้งหมด</h2>
+    <p>การดำเนินการนี้จะลบโปรเจกต์ที่เริ่มทำ งานที่ทำเสร็จ รายการที่บันทึกไว้ และประวัติการสุ่มทั้งหมดออกจากเบราว์เซอร์</p>
     <div class="dialog-actions">
-      <button id="close-install-dialog-btn" type="button" class="btn btn-primary">เข้าใจแล้ว</button>
+      <button id="cancel-clear-btn" type="button" class="btn btn-secondary">ยกเลิก</button>
+      <button id="confirm-clear-btn" type="button" class="btn btn-danger">ลบประวัติทั้งหมด</button>
     </div>
   </dialog>
 

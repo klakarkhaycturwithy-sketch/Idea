@@ -1,17 +1,17 @@
 :root {
-  --bg-canvas: hsl(222, 30%, 9%);
-  --bg-surface: hsl(222, 24%, 14%);
-  --bg-elevated: hsl(222, 22%, 18%);
+  --bg-canvas: hsl(222, 34%, 7%);
+  --bg-surface: hsla(222, 26%, 13%, 0.88);
+  --bg-elevated: hsla(222, 24%, 18%, 0.92);
   --border-subtle: hsl(222, 18%, 25%);
   --text-primary: hsl(210, 40%, 96%);
-  --text-muted: hsl(215, 20%, 72%);
+  --text-muted: hsl(215, 20%, 74%);
   --accent: hsl(212, 92%, 62%);
   --accent-hover: hsl(212, 92%, 69%);
   --success: hsl(156, 64%, 44%);
   --success-hover: hsl(156, 64%, 50%);
   --danger: hsl(4, 78%, 60%);
-  --warning-bg: hsla(42, 90%, 55%, 0.12);
-  --warning-border: hsla(42, 90%, 55%, 0.4);
+  --spark-bg: hsla(42, 90%, 55%, 0.11);
+  --spark-border: hsla(42, 90%, 55%, 0.38);
   --radius-md: 10px;
   --radius-lg: 16px;
 }
@@ -30,6 +30,49 @@ body {
   color: var(--text-primary);
   line-height: 1.6;
   min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+#starfield-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transform: translate3d(-999px, -999px, 0);
+  background: radial-gradient(
+    circle,
+    hsla(212, 92%, 62%, 0.16) 0%,
+    hsla(156, 64%, 44%, 0.08) 42%,
+    transparent 72%
+  );
+  transition: opacity 0.25s ease;
+}
+
+@media (hover: none), (pointer: coarse) {
+  #cursor-glow {
+    display: none;
+  }
+}
+
+@media (display-mode: standalone) {
+  #install-app-btn {
+    display: none !important;
+  }
 }
 
 :focus-visible {
@@ -37,20 +80,27 @@ body {
   outline-offset: 2px;
 }
 
+.site-header,
+.app-shell {
+  position: relative;
+  z-index: 2;
+}
+
 .site-header {
   border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
+  background-color: hsla(222, 26%, 12%, 0.86);
+  backdrop-filter: blur(10px);
 }
 
 .header-inner {
-  max-width: 1160px;
+  max-width: 980px;
   margin: 0 auto;
-  padding: 20px 16px;
+  padding: 18px 16px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 
 .brand-group h1 {
@@ -77,14 +127,14 @@ body {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 8px 14px;
-  min-width: 220px;
-  font-size: 0.875rem;
+  min-width: 210px;
+  font-size: 0.85rem;
 }
 
 .progress-track {
   margin-top: 6px;
   height: 6px;
-  background-color: var(--bg-canvas);
+  background-color: hsla(222, 30%, 8%, 0.9);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -96,14 +146,46 @@ body {
   transition: width 0.25s ease;
 }
 
-.page-layout {
-  max-width: 1160px;
+.app-shell {
+  max-width: 980px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
-  gap: 24px;
-  align-items: start;
+  padding: 20px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.view-tabs {
+  display: inline-flex;
+  gap: 8px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 6px;
+  align-self: flex-start;
+  backdrop-filter: blur(10px);
+}
+
+.tab-btn {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.tab-btn.is-active {
+  background-color: var(--accent);
+  color: hsl(222, 35%, 8%);
 }
 
 .recommendation-card,
@@ -112,6 +194,7 @@ body {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 24px;
+  backdrop-filter: blur(12px);
 }
 
 .recommendation-card {
@@ -131,8 +214,7 @@ body {
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .rec-header h2 {
@@ -157,7 +239,6 @@ body {
 }
 
 .idea-description {
-  color: var(--text-primary);
   font-size: 1rem;
 }
 
@@ -173,10 +254,14 @@ body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  background-color: var(--bg-canvas);
+  background-color: hsla(222, 34%, 8%, 0.72);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 14px;
+}
+
+.meta-item-wide {
+  grid-column: 1 / -1;
 }
 
 .meta-item dt {
@@ -215,29 +300,16 @@ body {
   font-size: 0.9375rem;
   font-weight: 600;
   margin-bottom: 6px;
-  margin-top: 12px;
 }
 
-.detail-block h3:first-child {
-  margin-top: 0;
-}
-
-.detail-block p,
-.step-list li {
+.detail-block p {
   font-size: 0.9375rem;
   color: var(--text-muted);
 }
 
-.step-list {
-  padding-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.first-step-box {
-  background-color: var(--warning-bg);
-  border: 1px solid var(--warning-border);
+.spark-box {
+  background-color: var(--spark-bg);
+  border: 1px solid var(--spark-border);
   border-radius: var(--radius-md);
   padding: 16px;
   display: flex;
@@ -245,15 +317,21 @@ body {
   gap: 8px;
 }
 
-.first-step-box h3 {
+.spark-box h3 {
   font-size: 1rem;
   color: hsl(42, 95%, 72%);
 }
 
 .criteria-line,
 .extension-line {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.self-research-note {
+  font-size: 0.84rem;
   color: var(--text-muted);
+  margin-top: 2px;
 }
 
 .action-bar {
@@ -345,10 +423,15 @@ body {
   font-size: 0.9rem;
 }
 
-.sidebar-column {
+.history-shell {
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.history-shell[hidden],
+.recommendation-card[hidden] {
+  display: none;
 }
 
 .panel-header {
@@ -359,11 +442,13 @@ body {
 }
 
 .panel-header h2 {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
 }
 
-.my-section {
-  margin-top: 16px;
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .my-section h3 {
@@ -375,25 +460,10 @@ body {
 .empty-state {
   font-size: 0.875rem;
   color: var(--text-muted);
-  background-color: var(--bg-canvas);
+  background-color: hsla(222, 34%, 8%, 0.72);
   border: 1px dashed var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 12px;
-}
-
-.active-box {
-  background-color: var(--bg-canvas);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-md);
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.active-box-title {
-  font-weight: 600;
-  font-size: 0.9375rem;
 }
 
 .compact-list {
@@ -404,21 +474,20 @@ body {
 }
 
 .compact-item {
-  background-color: var(--bg-canvas);
+  background-color: hsla(222, 34%, 8%, 0.78);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 10px 12px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
   gap: 8px;
   font-size: 0.875rem;
 }
 
 .compact-item-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  flex-shrink: 0;
 }
 
 .profile-summary {
@@ -449,7 +518,7 @@ body {
 .form-field select,
 .form-field textarea {
   width: 100%;
-  background-color: var(--bg-canvas);
+  background-color: hsla(222, 34%, 8%, 0.85);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -460,53 +529,43 @@ body {
 
 .confirm-dialog {
   margin: auto;
-  background-color: var(--bg-surface);
+  background-color: hsl(222, 26%, 13%);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 24px;
-  max-width: 420px;
+  max-width: 440px;
   width: calc(100% - 32px);
+  box-shadow: 0 20px 50px hsla(0, 0%, 0%, 0.55);
 }
 
 .confirm-dialog::backdrop {
-  background-color: hsla(0, 0%, 0%, 0.65);
+  background-color: hsla(0, 0%, 0%, 0.72);
+  backdrop-filter: blur(4px);
 }
 
 .confirm-dialog h2 {
   font-size: 1.125rem;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .confirm-dialog p {
   font-size: 0.9375rem;
   color: var(--text-muted);
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-}
-
-.install-steps-list {
-  padding-left: 20px;
-  margin-bottom: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 0.9rem;
-  color: var(--text-muted);
+  margin-top: 6px;
 }
 
 @media (max-width: 860px) {
-  .page-layout {
-    grid-template-columns: 1fr;
-  }
-
   .meta-grid,
-  .detail-grid {
+  .detail-grid,
+  .history-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -528,6 +587,16 @@ body {
   .status-pill {
     flex: 1;
     min-width: 180px;
+  }
+
+  .view-tabs {
+    width: 100%;
+  }
+
+  .tab-btn {
+    flex: 1;
+    min-height: 44px;
+    touch-action: manipulation;
   }
 
   .recommendation-card,
