@@ -268,38 +268,45 @@ body {
   font-size: 0.9rem;
 }
 
-.skill-checkbox-grid {
+.selected-skills-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
-.skill-chip {
+.selected-skill-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background-color: hsla(222, 34%, 8%, 0.82);
-  border: 1px solid var(--border-subtle);
+  background-color: hsla(212, 92%, 62%, 0.18);
+  border: 1px solid hsla(212, 92%, 62%, 0.45);
+  color: var(--text-primary);
   border-radius: 999px;
-  padding: 5px 12px;
+  padding: 4px 10px;
   font-size: 0.82rem;
+}
+
+.selected-skill-remove {
+  background: transparent;
+  border: none;
   color: var(--text-muted);
   cursor: pointer;
-  user-select: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0 2px;
 }
 
-.skill-chip input {
-  width: 14px;
-  height: 14px;
-  accent-color: var(--accent);
-  cursor: pointer;
+.selected-skill-remove:hover {
+  color: hsl(4, 90%, 72%);
 }
 
-.skill-chip:has(input:checked) {
-  border-color: var(--accent);
-  background-color: hsla(212, 92%, 62%, 0.18);
-  color: var(--text-primary);
+.profile-error-banner {
+  background-color: hsla(4, 78%, 60%, 0.14);
+  border: 1px solid hsla(4, 78%, 60%, 0.45);
+  color: hsl(4, 92%, 78%);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 0.88rem;
 }
 
 .gate-card h2 {

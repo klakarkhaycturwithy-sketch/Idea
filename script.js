@@ -1,4 +1,4 @@
-const STORAGE_KEY = "nextcode-state-v4";
+const STORAGE_KEY = "nextcode-state-v5";
 
 const CATEGORY_LABELS = {
   web: "เว็บ / ระบบหลังบ้าน",
@@ -197,14 +197,16 @@ const TECH_GLOSSARY = {
 };
 
 const DEFAULT_PROFILE = {
-  timeAmount: 3,
+  timeAmount: 0,
   timeUnit: "day",
-  track: "general",
+  track: "",
   customTrackText: "",
-  level: 1,
+  level: "",
   skillsText: "",
   personalNote: ""
 };
+
+let pickedSkillPills = [];
 
 const ALL_IDEAS = Array.isArray(window.NEXTCODE_IDEAS) ? window.NEXTCODE_IDEAS : [];
 
@@ -213,7 +215,6 @@ const dom = {
   cursorGlow: document.getElementById("cursor-glow"),
   musicToggleBtn: document.getElementById("music-toggle-btn"),
   installAppBtn: document.getElementById("install-app-btn"),
-  statusSummary: document.getElementById("status-summary"),
   tabDiscover: document.getElementById("tab-discover"),
   tabHistory: document.getElementById("tab-history"),
   myProjectsBadge: document.getElementById("my-projects-badge"),
@@ -228,9 +229,11 @@ const dom = {
   profileTrack: document.getElementById("profile-track"),
   customTrackField: document.getElementById("custom-track-field"),
   profileCustomTrack: document.getElementById("profile-custom-track"),
-  skillCheckboxGrid: document.getElementById("skill-checkbox-grid"),
+  skillPicker: document.getElementById("skill-picker"),
+  selectedSkillsList: document.getElementById("selected-skills-list"),
   profileSkills: document.getElementById("profile-skills"),
   profilePersonalNote: document.getElementById("profile-personal-note"),
+  profileErrorBanner: document.getElementById("profile-error-banner"),
   profileGateCard: document.getElementById("profile-gate-card"),
   ideaCardSection: document.getElementById("idea-card-section"),
   ideaTitle: document.getElementById("idea-title"),
@@ -285,7 +288,7 @@ function createInitialState() {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("nextcode-state-v3");
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       return createInitialState();
     }
@@ -579,26 +582,47 @@ function switchTab(target) {
   dom.panelHistory.hidden = showDiscover;
 }
 
-function syncCheckboxesFromText(skillsText) {
-  const tokens = parseTokens(skillsText);
-  const checkboxes = dom.skillCheckboxGrid.querySelectorAll('input[type="checkbox"]');
-  checkboxes.forEach((box) => {
-    const val = box.value.toLowerCase();
-    box.checked = tokens.some((token) => token === val || val.includes(token) || token.includes(val));
+function renderSelectedSkillPills() {
+  dom.selectedSkillsList.textContent = "";
+  if (pickedSkillPills.length === 0) {
+    dom.selectedSkillsList.hidden = true;
+    return;
+  }
+  dom.selectedSkillsList.hidden = false;
+  pickedSkillPills.forEach((skillLabel) => {
+    const chip = document.createElement("span");
+    chip.className = "selected-skill-pill";
+    const text = document.createElement("span");
+    text.textContent = skillLabel;
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "selected-skill-remove";
+    removeBtn.setAttribute("aria-label", `ลบ ${skillLabel}`);
+    removeBtn.textContent = "×";
+    removeBtn.addEventListener("click", () => {
+      pickedSkillPills = pickedSkillPills.filter((itemLabel) => itemLabel !== skillLabel);
+      renderSelectedSkillPills();
+    });
+    chip.append(text, removeBtn);
+    dom.selectedSkillsList.appendChild(chip);
   });
 }
 
-function syncTextFromCheckboxes() {
-  const checkboxes = Array.from(dom.skillCheckboxGrid.querySelectorAll('input[type="checkbox"]'));
-  const checkedValues = checkboxes.filter((box) => box.checked).map((box) => box.value);
-  const knownLower = new Set(checkboxes.map((box) => box.value.toLowerCase()));
-
-  const existingCustom = dom.profileSkills.value
+function getCombinedSkillsText() {
+  const customParts = dom.profileSkills.value
     .split(",")
     .map((part) => part.trim())
-    .filter((part) => part.length > 0 && !knownLower.has(part.toLowerCase()));
+    .filter((part) => part.length > 0);
+  return [...new Set([...pickedSkillPills, ...customParts])].join(", ");
+}
 
-  dom.profileSkills.value = [...new Set([...checkedValues, ...existingCustom])].join(", ");
+function showProfileError(message) {
+  dom.profileErrorBanner.textContent = message;
+  dom.profileErrorBanner.hidden = false;
+}
+
+function hideProfileError() {
+  dom.profileErrorBanner.hidden = true;
 }
 
 function updateCustomTrackVisibility() {
@@ -608,16 +632,30 @@ function updateCustomTrackVisibility() {
 }
 
 function renderProfileSection(state, forceOpen = false) {
-  dom.profileTimeAmount.value = String(state.profile.timeAmount || 3);
+  dom.profileTimeAmount.value = String(state.profileSaved ? state.profile.timeAmount : state.profile.timeAmount || 0);
   dom.profileTimeUnit.value = state.profile.timeUnit || "day";
-  dom.profileLevel.value = String(state.profile.level || 1);
-  dom.profileTrack.value = state.profile.track || "general";
+  dom.profileLevel.value = state.profile.level ? String(state.profile.level) : "";
+  dom.profileTrack.value = state.profile.track || "";
   dom.profileCustomTrack.value = state.profile.customTrackText || "";
-  dom.profileSkills.value = state.profile.skillsText || "";
   dom.profilePersonalNote.value = state.profile.personalNote || "";
 
+  const pickerOptions = new Set(
+    Array.from(dom.skillPicker.options)
+      .map((opt) => opt.value)
+      .filter(Boolean)
+  );
+  const allSavedSkills = (state.profile.skillsText || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  pickedSkillPills = allSavedSkills.filter((skill) => pickerOptions.has(skill));
+  const extraCustom = allSavedSkills.filter((skill) => !pickerOptions.has(skill));
+  dom.profileSkills.value = extraCustom.join(", ");
+
+  renderSelectedSkillPills();
   updateCustomTrackVisibility();
-  syncCheckboxesFromText(state.profile.skillsText);
+  hideProfileError();
 
   if (!state.profileSaved) {
     dom.profileForm.hidden = false;
@@ -703,10 +741,6 @@ function renderHistory(state) {
   const myTotal = startedLen + savedLen + completedLen;
 
   dom.myProjectsBadge.textContent = String(myTotal);
-  dom.statusSummary.textContent =
-    myTotal === 0
-      ? "เปิดรับไอเดียและต่อยอดได้ไม่จำกัด"
-      : `กำลังทำ ${startedLen} · สนใจ ${savedLen} · ต่อยอดแล้ว ${completedLen}`;
 
   dom.startedCount.textContent = String(startedLen);
   dom.startedList.textContent = "";
@@ -1081,12 +1115,16 @@ dom.closeTechDialogBtn.addEventListener("click", () => {
 
 dom.profileTrack.addEventListener("change", updateCustomTrackVisibility);
 
-dom.skillCheckboxGrid.addEventListener("change", () => {
-  syncTextFromCheckboxes();
-});
-
-dom.profileSkills.addEventListener("input", () => {
-  syncCheckboxesFromText(dom.profileSkills.value);
+dom.skillPicker.addEventListener("change", () => {
+  const chosenSkill = dom.skillPicker.value;
+  if (!chosenSkill) {
+    return;
+  }
+  if (!pickedSkillPills.includes(chosenSkill)) {
+    pickedSkillPills.push(chosenSkill);
+    renderSelectedSkillPills();
+  }
+  dom.skillPicker.value = "";
 });
 
 dom.toggleProfileBtn.addEventListener("click", () => {
@@ -1096,15 +1134,41 @@ dom.toggleProfileBtn.addEventListener("click", () => {
 
 dom.profileForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  syncTextFromCheckboxes();
+  hideProfileError();
+
+  const timeAmount = Number(dom.profileTimeAmount.value);
+  const level = Number(dom.profileLevel.value);
+  const track = dom.profileTrack.value;
+  const customTrackText = dom.profileCustomTrack.value.trim();
+  const combinedSkills = getCombinedSkillsText();
+
+  if (!Number.isFinite(timeAmount) || timeAmount <= 0) {
+    showProfileError("กรุณากรอกเวลาที่สะดวกฝึกมากกว่า 0 ชั่วโมงก่อนกด Save");
+    dom.profileTimeAmount.focus();
+    return;
+  }
+  if (!level) {
+    showProfileError("กรุณาเลือกระดับประสบการณ์ของคุณ");
+    dom.profileLevel.focus();
+    return;
+  }
+  if (!track || (track === "custom" && !customTrackText)) {
+    showProfileError("กรุณาเลือกสายงานหรือระบุสายงานของคุณเอง");
+    return;
+  }
+  if (!combinedSkills) {
+    showProfileError("กรุณาเลือกทักษะจากรายการ หรือพิมพ์ทักษะที่คุณสนใจอย่างน้อย 1 อย่าง");
+    dom.skillPicker.focus();
+    return;
+  }
 
   appState.profile = {
-    timeAmount: Math.max(1, Number(dom.profileTimeAmount.value) || 3),
+    timeAmount,
     timeUnit: dom.profileTimeUnit.value === "week" ? "week" : "day",
-    level: Number(dom.profileLevel.value) || 1,
-    track: dom.profileTrack.value || "general",
-    customTrackText: dom.profileCustomTrack.value.trim(),
-    skillsText: dom.profileSkills.value.trim(),
+    level,
+    track,
+    customTrackText,
+    skillsText: combinedSkills,
     personalNote: dom.profilePersonalNote.value.trim()
   };
   appState.profileSaved = true;
@@ -1184,12 +1248,12 @@ dom.cancelClearBtn.addEventListener("click", () => {
 
 dom.confirmClearBtn.addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem("nextcode-state-v4");
   localStorage.removeItem("nextcode-state-v3");
   localStorage.removeItem("nextcode-state-v2");
   localStorage.removeItem("nextcode-state-v1");
   const freshState = createInitialState();
   Object.assign(appState, freshState);
-  saveState(appState);
   renderProfileSection(appState, true);
   renderHistory(appState);
   dom.confirmDialog.close();

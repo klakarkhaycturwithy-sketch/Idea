@@ -34,9 +34,6 @@
         <button id="install-app-btn" type="button" class="btn btn-secondary btn-sm">
           ติดตั้งลงมือถือ
         </button>
-        <div class="status-pill" aria-live="polite">
-          <span id="status-summary">เปิดรับไอเดียได้ไม่จำกัด</span>
-        </div>
       </div>
     </div>
   </header>
@@ -70,7 +67,7 @@
         <div class="panel-header-compact">
           <div>
             <h2 id="profile-top-heading">ข้อมูลส่วนตัวของคุณ</h2>
-            <p class="profile-privacy-note">ข้อมูลนี้เก็บเฉพาะในเครื่องของคุณ คนอื่นไม่สามารถเห็นได้</p>
+            <p class="profile-privacy-note">ข้อมูลนี้เก็บเฉพาะในเครื่องของคุณ คนอื่นไม่สามารถเห็นได้ (กรุณากด Save เพื่อบันทึก)</p>
           </div>
           <button id="toggle-profile-btn" type="button" class="btn btn-secondary btn-sm" hidden>
             แก้ไขข้อมูลส่วนตัว
@@ -83,7 +80,7 @@
           <div class="form-field">
             <label for="profile-time-amount">เวลาที่สะดวกฝึกโดยประมาณ</label>
             <div class="inline-input-group">
-              <input id="profile-time-amount" type="number" min="1" max="100" required value="3" />
+              <input id="profile-time-amount" type="number" min="0" max="100" required value="0" />
               <select id="profile-time-unit" aria-label="หน่วยเวลา">
                 <option value="day" selected>ชั่วโมง / วัน</option>
                 <option value="week">ชั่วโมง / สัปดาห์</option>
@@ -94,6 +91,7 @@
           <div class="form-field">
             <label for="profile-level">ระดับประสบการณ์ของคุณ</label>
             <select id="profile-level" required>
+              <option value="" selected disabled>-- เลือกระดับประสบการณ์ของคุณ --</option>
               <option value="1">1. Beginner (ผู้เริ่มต้น / มือใหม่)</option>
               <option value="2">2. Junior Developer (ระดับเริ่มต้นทำงาน)</option>
               <option value="3">3. Mid-Level Developer (ระดับกลาง)</option>
@@ -102,8 +100,9 @@
           </div>
 
           <div class="form-field form-field-wide">
-            <label for="profile-track">สายงานหรือแนวทางที่นำไปใช้ (เลือกที่แนะนำ หรือเลือก 'เขียนสายงานเอง')</label>
+            <label for="profile-track">สายงานหรือแนวทางที่นำไปใช้</label>
             <select id="profile-track" required>
+              <option value="" selected disabled>-- เลือกสายงานหรือระบุสายงานเอง --</option>
               <option value="general">ภาพรวมหลากหลายสายงาน</option>
               <option value="frontend">Frontend (UI / เว็บหน้าบ้าน)</option>
               <option value="backend">Backend / API &amp; Database</option>
@@ -126,36 +125,38 @@
           </div>
 
           <div class="form-field form-field-wide">
-            <span class="field-label">ทักษะหรือหัวข้อที่มี / อยากฝึก (ติ๊กเลือกได้ และเพิ่มเองด้านล่าง)</span>
-            <div id="skill-checkbox-grid" class="skill-checkbox-grid" role="group" aria-label="เลือกทักษะที่ต้องการ">
-              <label class="skill-chip"><input type="checkbox" value="HTML" /><span>HTML</span></label>
-              <label class="skill-chip"><input type="checkbox" value="CSS" /><span>CSS</span></label>
-              <label class="skill-chip"><input type="checkbox" value="JavaScript" /><span>JavaScript</span></label>
-              <label class="skill-chip"><input type="checkbox" value="TypeScript" /><span>TypeScript</span></label>
-              <label class="skill-chip"><input type="checkbox" value="React" /><span>React</span></label>
-              <label class="skill-chip"><input type="checkbox" value="Vue" /><span>Vue</span></label>
-              <label class="skill-chip"><input type="checkbox" value="Node.js" /><span>Node.js</span></label>
-              <label class="skill-chip"><input type="checkbox" value="Python" /><span>Python</span></label>
-              <label class="skill-chip"><input type="checkbox" value="MySQL" /><span>MySQL / SQL</span></label>
-              <label class="skill-chip"><input type="checkbox" value="Go" /><span>Go</span></label>
-              <label class="skill-chip"><input type="checkbox" value="C#" /><span>C#</span></label>
-              <label class="skill-chip"><input type="checkbox" value="Java" /><span>Java</span></label>
-              <label class="skill-chip"><input type="checkbox" value="PHP" /><span>PHP</span></label>
-              <label class="skill-chip"><input type="checkbox" value="C++" /><span>C++</span></label>
-              <label class="skill-chip"><input type="checkbox" value="Luau" /><span>Luau (Roblox)</span></label>
-              <label class="skill-chip"><input type="checkbox" value="Godot" /><span>Godot / Unity</span></label>
-              <label class="skill-chip"><input type="checkbox" value="Git" /><span>Git</span></label>
-              <label class="skill-chip"><input type="checkbox" value="Docker" /><span>Docker</span></label>
-              <label class="skill-chip"><input type="checkbox" value="NLP" /><span>AI / ML</span></label>
-            </div>
-          </div>
+            <label for="skill-picker">ทักษะหรือหัวข้อที่มี / อยากฝึก (กดเลือกจากรายการ หรือพิมพ์เพิ่มเองด้านล่าง)</label>
+            <select id="skill-picker">
+              <option value="">-- กดเลือกทักษะหรือหัวข้อที่ต้องการเพิ่ม --</option>
+              <option value="HTML">HTML</option>
+              <option value="CSS">CSS</option>
+              <option value="JavaScript">JavaScript</option>
+              <option value="TypeScript">TypeScript</option>
+              <option value="React">React</option>
+              <option value="Vue">Vue</option>
+              <option value="Node.js">Node.js</option>
+              <option value="Python">Python</option>
+              <option value="MySQL">MySQL / SQL</option>
+              <option value="Go">Go</option>
+              <option value="C#">C#</option>
+              <option value="Java">Java</option>
+              <option value="PHP">PHP</option>
+              <option value="C++">C++</option>
+              <option value="Luau">Luau (Roblox)</option>
+              <option value="Godot Engine">Godot Engine</option>
+              <option value="Unity">Unity</option>
+              <option value="Git">Git</option>
+              <option value="Docker">Docker</option>
+              <option value="NLP">AI / NLP</option>
+              <option value="Machine Learning">Machine Learning</option>
+            </select>
 
-          <div class="form-field form-field-wide">
-            <label for="profile-skills">รายการทักษะที่เลือกและพิมพ์เพิ่มเอง (ระบบจะซิงก์กับด้านบนอัตโนมัติ)</label>
+            <div id="selected-skills-list" class="selected-skills-list" aria-live="polite" hidden></div>
+
             <input
               id="profile-skills"
               type="text"
-              placeholder="ติ๊กเลือกด้านบน หรือพิมพ์ทักษะเพิ่มเติมคั่นด้วยลูกน้ำ เช่น React, MySQL, Git"
+              placeholder="ไม่มีในตัวเลือกด้านบน? พิมพ์ทักษะเพิ่มเติมตรงนี้ได้เลย (คั่นด้วยลูกน้ำ เช่น Rust, Next.js)"
             />
           </div>
 
@@ -164,9 +165,11 @@
             <textarea
               id="profile-personal-note"
               rows="2"
-              placeholder="เช่น มีเวลาช่วงค่ำ อยากฝึกทำโปรเจกต์พอร์ตโฟลิโอ หรืออยากทำเกมหลายแนว"
+              placeholder="เช่น เวลาที่สะดวก ชอบสร้างโปรเจกต์แนวไหน หรือเป้าหมายที่อยากพัฒนา"
             ></textarea>
           </div>
+
+          <p id="profile-error-banner" class="profile-error-banner form-field-wide" role="alert" hidden></p>
 
           <div class="form-actions-wide">
             <button id="save-profile-btn" type="submit" class="btn btn-primary">
@@ -177,10 +180,10 @@
       </section>
 
       <section id="profile-gate-card" class="panel gate-card">
-        <h2>กรอกข้อมูลส่วนตัวด้านบนก่อนเริ่มรับไอเดีย</h2>
+        <h2>กรอกข้อมูลส่วนตัวและกด Save ด้านบนก่อนเริ่มรับไอเดีย</h2>
         <p>
-          ระบุเวลาที่สะดวก สายงาน ระดับประสบการณ์ และติ๊ก/กรอกทักษะของคุณแล้วกด <strong>บันทึกข้อมูลส่วนตัว (Save)</strong>
-          ระบบ NextCode จะซิงก์ข้อมูลทั้งหมดเพื่อคัดเลือกและสุ่มไอเดียที่ตรงกับคุณที่สุด
+          ระบบจะไม่แสดงไอเดียจนกว่าคุณจะกรอกข้อมูลส่วนตัวของตัวเองและกด <strong>บันทึกข้อมูลส่วนตัว (Save)</strong>
+          (หากยังไม่ได้กด Save เมื่อเปิดหน้าใหม่จะต้องกรอกข้อมูลใหม่อีกครั้ง)
         </p>
       </section>
 
@@ -282,8 +285,12 @@
       <strong>2. ความเป็นส่วนตัว:</strong> ข้อมูลส่วนตัวและประวัติทั้งหมดจะถูกบันทึกไว้ในเครื่องของคุณเท่านั้น
       <strong>ผู้ใช้งานจะเห็นได้แค่คนเดียว คนอื่นไม่สามารถเห็นได้</strong>
     </p>
+    <p>
+      <strong>3. โอกาสต่อยอดสู่ผลงานจริง:</strong> ไอเดียทุกชิ้นเป็นจุดเริ่มต้นที่นำไปพัฒนาต่อเป็นพอร์ตโฟลิโอหรือผลงานใช้งานจริงได้ไม่จำกัด
+      ความสำเร็จขึ้นอยู่กับการลงมือค้นคว้า ทดลอง และต่อยอดตามความสามารถของคุณ — ยิ่งลงมือทำ ทักษะยิ่งก้าวหน้าในแบบของคุณเอง
+    </p>
     <div class="install-guide-box">
-      <strong>3. วิธีติดตั้งเป็นแอปลงมือถือ (ใช้งานออฟไลน์ได้):</strong>
+      <strong>วิธีติดตั้งเป็นแอปลงมือถือ (ใช้งานออฟไลน์ได้):</strong>
       <ul>
         <li><strong>Android (Chrome):</strong> กดจุด 3 จุดมุมขวาบน &rarr; เลือก <strong>ติดตั้งแอป (Install app)</strong> หรือกดปุ่ม <em>ติดตั้งลงมือถือ</em></li>
         <li><strong>iPhone / iPad (Safari):</strong> กดปุ่ม <strong>แชร์ (Share)</strong> ด้านล่าง &rarr; เลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong></li>
