@@ -19,10 +19,15 @@ const TRACK_LABELS = {
   frontend: "Frontend (UI / หน้าบ้าน)",
   backend: "Backend / API & Database",
   fullstack: "Full-Stack (หน้าบ้าน + หลังบ้าน)",
-  python: "Python & ระบบอัตโนมัติ",
-  data: "Data / วิเคราะห์ข้อมูล",
-  ai: "AI / Machine Learning",
-  gamedev: "Game Dev (พัฒนาเกมหลากหลายเอนจิน)"
+  mobile: "Mobile App & PWA (แอปมือถือ)",
+  python: "Python & ระบบอัตโนมัติ (Automation)",
+  data: "Data Engineering & วิเคราะห์ข้อมูล",
+  ai: "AI / Machine Learning & Prompt Systems",
+  gamedev: "Game Dev (พัฒนาเกมหลากหลายเอนจิน)",
+  cybersecurity: "Cybersecurity & ความปลอดภัยระบบ",
+  devops: "DevOps / Docker & CI/CD",
+  qa: "QA / Automated Testing & คุณภาพซอฟต์แวร์",
+  uiux: "UI/UX Design & Interactive Systems"
 };
 
 const TRACK_RECOMMENDED_SKILLS = {
@@ -30,11 +35,23 @@ const TRACK_RECOMMENDED_SKILLS = {
   frontend: ["HTML", "CSS", "JavaScript", "React", "Git"],
   backend: ["Node.js", "Python", "MySQL", "Git"],
   fullstack: ["HTML", "CSS", "React", "Node.js", "MySQL", "Git"],
+  mobile: ["React Native", "TypeScript", "JavaScript", "HTML", "CSS", "Git"],
   python: ["Python", "Git"],
   data: ["Python", "MySQL", "Git"],
   ai: ["Python", "JavaScript", "NLP", "Machine Learning"],
-  gamedev: ["JavaScript", "C#", "Luau", "Godot Engine", "Git"]
+  gamedev: ["JavaScript", "C#", "Luau", "Godot Engine", "Git"],
+  cybersecurity: ["Python", "Node.js", "JWT", "Git"],
+  devops: ["Docker", "Nginx", "Python", "Node.js", "Git"],
+  qa: ["Python", "Playwright", "TypeScript", "Git"],
+  uiux: ["HTML", "CSS", "JavaScript", "React", "Git"]
 };
+
+const START_ENCOURAGEMENTS = [
+  "ก้าวแรกของการลงมือทำคือจุดที่ยากที่สุด แต่คุณได้เริ่มแล้ว! ค่อย ๆ ค้นคว้า ลองผิดลองถูกทีละส่วน แล้วโปรเจกต์นี้จะอัปเลเวลฝีมือคุณได้จริง สู้ ๆ!",
+  "ไม่ต้องรู้ทั้งหมดตั้งแต่วันแรก แค่เริ่มจากเป้าหมายเล็ก ๆ ตรงหน้า แล้วค้นหาข้อมูลไปทีละจุด ทุกปัญหาที่แก้ได้จะกลายเป็นประสบการณ์ติดตัวคุณไปตลอด!",
+  "ไอเดียที่ดีที่สุดคือไอเดียที่คุณลงมือสร้างมันจริง ๆ ภูมิใจในก้าวนี้ได้เลย แล้วลองต่อยอดในแบบของคุณเองดูนะ!",
+  "ความเก่งไม่ได้เกิดจากการจำโค้ดได้ทั้งหมด แต่เกิดจากการกล้าเริ่มลงมือทำและหาทางแก้ปัญหาด้วยตัวเอง ลุยให้สุดในสไตล์ของคุณเลย!"
+];
 
 const TECH_GLOSSARY = {
   "HTML": {
@@ -204,6 +221,30 @@ const TECH_GLOSSARY = {
   "Debounce": {
     what: "เทคนิคตั้งตัวล็อกชั่วคราวเพื่อป้องกันเหตุการณ์ (เช่น เดินชนหรือกดรัว) ทำงานซ้ำหลายครั้งติดกัน",
     usage: "ใช้กันเก็บเหรียญเบิ้ลหรือกดปุ่มซ้อนกันในเกมและเว็บ"
+  },
+  "React Native": {
+    what: "เฟรมเวิร์กสร้างแอปมือถือแท้ (Android และ iOS) ด้วย JavaScript/TypeScript และแนวคิดของ React",
+    usage: "ใช้พัฒนาแอปข้ามแพลตฟอร์มที่มี Navigation, การแจ้งเตือน และเข้าถึงกล้องหรือเซ็นเซอร์มือถือ"
+  },
+  "PWA": {
+    what: "Progressive Web App — เว็บแอปที่ติดตั้งลงหน้าจอมือถือและเปิดใช้งานแบบออฟไลน์ได้คล้ายแอปเนทีฟ",
+    usage: "ใช้ Web Manifest และ Service Worker เพื่อให้เว็บทำงานบนมือถือได้ลื่นไหลโดยไม่ต้องผ่าน Store"
+  },
+  "Playwright": {
+    what: "เครื่องมือทดสอบเว็บอัตโนมัติแบบ End-to-End ที่ควบคุมเบราว์เซอร์จริง (Chrome, Firefox, WebKit)",
+    usage: "ใช้จำลองการคลิก กรอกฟอร์ม และตรวจหน้าจอบนทั้งคอมพิวเตอร์และมือถืออัตโนมัติก่อนปล่อยงาน"
+  },
+  "Nginx": {
+    what: "เว็บเซิร์ฟเวอร์และ Reverse Proxy ประสิทธิภาพสูงสำหรับกระจายคำขอและให้บริการไฟล์ Static",
+    usage: "ใช้เป็นด่านหน้าใน Docker เพื่อส่งต่อคำขอไปยัง Backend API และจัดการ HTTPS/Caching"
+  },
+  "pytest": {
+    what: "เฟรมเวิร์กทดสอบโค้ดยอดนิยมของ Python ที่เขียนง่ายและรองรับ Fixture สำหรับจำลองข้อมูลทดสอบ",
+    usage: "ใช้รัน Unit Test และ API Test อัตโนมัติเพื่อจับบั๊กก่อนแก้โค้ดพังจุดอื่น"
+  },
+  "CSP": {
+    what: "Content-Security-Policy — HTTP Header ที่กำหนดว่าหน้าเว็บอนุญาตให้โหลดสคริปต์หรือรูปจากแหล่งใดได้บ้าง",
+    usage: "ใช้ป้องกันการโจมตีแบบ Cross-Site Scripting (XSS) และการฝังสคริปต์แปลกปลอม"
   }
 };
 
@@ -259,6 +300,7 @@ const dom = {
   ideaGoal: document.getElementById("idea-goal"),
   ideaDoneCriteria: document.getElementById("idea-done-criteria"),
   ideaExtension: document.getElementById("idea-extension"),
+  copyIdeaBtn: document.getElementById("copy-idea-btn"),
   startBtn: document.getElementById("start-btn"),
   randomBtn: document.getElementById("random-btn"),
   nextBtn: document.getElementById("next-btn"),
@@ -276,6 +318,7 @@ const dom = {
   acceptDisclaimerBtn: document.getElementById("accept-disclaimer-btn"),
   startProjectDialog: document.getElementById("start-project-dialog"),
   startedDialogProjectTitle: document.getElementById("started-dialog-project-title"),
+  startEncouragementText: document.getElementById("start-encouragement-text"),
   goToHistoryBtn: document.getElementById("go-to-history-btn"),
   closeStartDialogBtn: document.getElementById("close-start-dialog-btn"),
   techInfoDialog: document.getElementById("tech-info-dialog"),
@@ -1209,6 +1252,73 @@ dom.profileForm.addEventListener("submit", (event) => {
   showFeedback("บันทึกข้อมูลส่วนตัวและซิงก์ไอเดียให้ตรงกับสายงาน ทักษะ และเวลาของคุณเรียบร้อยแล้ว");
 });
 
+function buildIdeaCopyText(idea, profile) {
+  const timeSummary = buildTimeSummary(idea, profile);
+  const stackText = [...new Set(idea.techStack || [])].join(", ");
+  const trackLabel =
+    profile.track === "custom" && profile.customTrackText
+      ? profile.customTrackText
+      : TRACK_LABELS[profile.track] || "ทั่วไป";
+
+  return [
+    `โปรเจกต์: ${idea.title}`,
+    `สายงานที่เลือก: ${trackLabel} | หมวด: ${CATEGORY_LABELS[idea.category] || idea.category}`,
+    `คำอธิบาย: ${idea.description}`,
+    `ปัญหาหรือประโยชน์ที่ได้: ${idea.problem}`,
+    `เป้าหมายของโปรเจกต์: ${idea.goal}`,
+    `ภาษาโปรแกรม ทักษะ และหัวข้อที่ต้องศึกษา: ${stackText}`,
+    `เวลาโดยประมาณ: ${timeSummary.headline}`,
+    `สิ่งที่ต้องทำให้ได้จริง: ${idea.doneCriteria}`,
+    `แนวทางต่อยอด: ${idea.nextExtension}`,
+    `คำสำคัญสำหรับค้นคว้าต่อด้วยตัวเอง: ${stackText} + "${idea.title.split("—")[0].trim()}"`
+  ].join("\n");
+}
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // fallback below
+    }
+  }
+  const helper = document.createElement("textarea");
+  helper.value = text;
+  helper.setAttribute("readonly", "");
+  helper.style.position = "fixed";
+  helper.style.opacity = "0";
+  document.body.appendChild(helper);
+  helper.select();
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch {
+    copied = false;
+  }
+  document.body.removeChild(helper);
+  return copied;
+}
+
+dom.copyIdeaBtn.addEventListener("click", async () => {
+  const currentIdea = findIdeaById(appState.currentRecommendationId);
+  if (!currentIdea) {
+    return;
+  }
+  const briefText = buildIdeaCopyText(currentIdea, appState.profile);
+  const success = await copyTextToClipboard(briefText);
+  if (success) {
+    const originalLabel = "คัดลอกข้อมูลไอเดียทั้งหมด (เพื่อนำไปค้นคว้าด้วยตัวเอง)";
+    dom.copyIdeaBtn.textContent = "คัดลอกข้อมูลเรียบร้อยแล้ว!";
+    showFeedback("คัดลอกข้อมูลโปรเจกต์ครบชุดลงคลิปบอร์ดแล้ว — นำไปวางค้นหาข้อมูลหรือวางแผนต่อได้เลย");
+    window.setTimeout(() => {
+      dom.copyIdeaBtn.textContent = originalLabel;
+    }, 2200);
+  } else {
+    showFeedback("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกข้อความจากหน้าจอแทน");
+  }
+});
+
 dom.startBtn.addEventListener("click", async () => {
   const currentId = appState.currentRecommendationId;
   if (!currentId) {
@@ -1223,6 +1333,8 @@ dom.startBtn.addEventListener("click", async () => {
 
   const startedIdea = findIdeaById(currentId);
   dom.startedDialogProjectTitle.textContent = startedIdea ? startedIdea.title : "";
+  const msgIndex = appState.startedIds.length % START_ENCOURAGEMENTS.length;
+  dom.startEncouragementText.textContent = START_ENCOURAGEMENTS[msgIndex];
   await playStartProjectChime();
   if (dom.startProjectDialog && typeof dom.startProjectDialog.showModal === "function") {
     dom.startProjectDialog.showModal();

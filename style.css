@@ -468,6 +468,16 @@ body {
   margin-top: 2px;
 }
 
+.copy-brief-row {
+  margin-top: 6px;
+}
+
+.start-encouragement {
+  color: hsl(156, 70%, 78%) !important;
+  font-size: 0.94rem !important;
+  line-height: 1.65;
+}
+
 .action-bar {
   display: flex;
   flex-wrap: wrap;

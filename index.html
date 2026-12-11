@@ -107,10 +107,15 @@
               <option value="frontend">Frontend (UI / เว็บหน้าบ้าน)</option>
               <option value="backend">Backend / API &amp; Database</option>
               <option value="fullstack">Full-Stack (หน้าบ้าน + หลังบ้าน)</option>
-              <option value="python">Python &amp; ระบบอัตโนมัติ</option>
-              <option value="data">Data / วิเคราะห์ข้อมูล</option>
-              <option value="ai">AI / Machine Learning</option>
+              <option value="mobile">Mobile App &amp; PWA (แอปมือถือ)</option>
+              <option value="python">Python &amp; ระบบอัตโนมัติ (Automation)</option>
+              <option value="data">Data Engineering &amp; วิเคราะห์ข้อมูล</option>
+              <option value="ai">AI / Machine Learning &amp; Prompt Systems</option>
               <option value="gamedev">Game Dev (พัฒนาเกมครบวงจร / Roblox / Web / Godot / Unity)</option>
+              <option value="cybersecurity">Cybersecurity &amp; ความปลอดภัยระบบ</option>
+              <option value="devops">DevOps / Docker &amp; CI/CD</option>
+              <option value="qa">QA / Automated Testing &amp; คุณภาพซอฟต์แวร์</option>
+              <option value="uiux">UI/UX Design &amp; Interactive Systems</option>
               <option value="custom">อื่น ๆ (ระบุสายงานด้วยตัวเอง)</option>
             </select>
           </div>
@@ -134,6 +139,7 @@
               <option value="JavaScript">JavaScript</option>
               <option value="TypeScript">TypeScript</option>
               <option value="React">React</option>
+              <option value="React Native">React Native</option>
               <option value="Vue">Vue</option>
               <option value="Node.js">Node.js</option>
               <option value="Python">Python</option>
@@ -148,6 +154,8 @@
               <option value="Unity">Unity</option>
               <option value="Git">Git</option>
               <option value="Docker">Docker</option>
+              <option value="Playwright">Playwright</option>
+              <option value="Nginx">Nginx</option>
               <option value="NLP">AI / NLP</option>
               <option value="Machine Learning">Machine Learning</option>
             </select>
@@ -235,6 +243,11 @@
           <p class="self-research-note">
             หมายเหตุ: ระบบนี้เสนอเฉพาะไอเดียและเป้าหมาย ไม่มีเฉลยวิธีทำ คุณต้องค้นคว้าและคิดต่อยอดด้วยตัวเอง
           </p>
+          <div class="copy-brief-row">
+            <button id="copy-idea-btn" type="button" class="btn btn-secondary btn-sm">
+              คัดลอกข้อมูลไอเดียทั้งหมด (เพื่อนำไปค้นคว้าด้วยตัวเอง)
+            </button>
+          </div>
         </div>
 
         <div class="action-bar" role="group" aria-label="การจัดการโปรเจกต์ที่แนะนำ">
@@ -314,7 +327,7 @@
     <span class="start-badge">เริ่มลงมือทำโปรเจกต์</span>
     <h2 id="start-dialog-title">บันทึกเข้าสู่รายการ “เริ่มทำ / กำลังทำอยู่” แล้ว!</h2>
     <p id="started-dialog-project-title" class="started-project-highlight"></p>
-    <p>ไอเดียนี้ถูกเก็บไว้ในแท็บ <strong>โปรเจกต์ของฉัน</strong> เรียบร้อยแล้ว สามารถกลับมาเปิดดูเป้าหมายและเทคโนโลยีที่ต้องศึกษาได้ตลอดเวลา</p>
+    <p id="start-encouragement-text" class="start-encouragement"></p>
     <div class="dialog-actions">
       <button id="go-to-history-btn" type="button" class="btn btn-secondary">ดูในโปรเจกต์ของฉัน</button>
       <button id="close-start-dialog-btn" type="button" class="btn btn-success">ตกลง ลุยต่อเลย</button>
