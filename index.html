@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NextCode — โปรเจกต์ถัดไปของคุณ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <h1>NextCode — โปรเจกต์ถัดไปของคุณ</h1>
+        <p class="storage-notice">ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น และไม่ซิงก์ข้ามอุปกรณ์</p>
+      </div>
+      <div class="status-pill" aria-live="polite">
+        <span id="status-summary">พร้อมแนะนำโปรเจกต์</span>
+        <div class="progress-track" aria-hidden="true">
+          <div id="overall-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-layout">
+    <section class="recommendation-card" aria-labelledby="rec-heading">
+      <div class="rec-header">
+        <div>
+          <p id="rec-heading" class="section-eyebrow">โปรเจกต์ที่แนะนำให้ทำต่อ</p>
+          <h2 id="idea-title">กำลังโหลดคำแนะนำ...</h2>
+        </div>
+        <span id="idea-category" class="badge badge-category">เว็บ</span>
+      </div>
+
+      <p id="idea-description" class="idea-description"></p>
+
+      <div class="reason-box">
+        <strong>เหตุผลที่ระบบเลือกให้คุณ:</strong>
+        <span id="idea-reason"></span>
+      </div>
+
+      <dl class="meta-grid">
+        <div class="meta-item">
+          <dt>ระดับความยาก</dt>
+          <dd id="idea-difficulty"></dd>
+        </div>
+        <div class="meta-item">
+          <dt>เวลาโดยประมาณ</dt>
+          <dd id="idea-time"></dd>
+        </div>
+        <div class="meta-item">
+          <dt>ทักษะที่ใช้</dt>
+          <dd id="idea-skills" class="tag-list"></dd>
+        </div>
+        <div class="meta-item">
+          <dt>เครื่องมือฟรี</dt>
+          <dd id="idea-tools" class="tag-list"></dd>
+        </div>
+      </dl>
+
+      <div class="detail-grid">
+        <div class="detail-block">
+          <h3>ปัญหาหรือประโยชน์ที่ได้</h3>
+          <p id="idea-problem"></p>
+          <h3>ขอบเขตผลงานรุ่นแรก (MVP)</h3>
+          <p id="idea-mvp"></p>
+        </div>
+
+        <div class="detail-block">
+          <h3>แผนงานเป็นขั้น ๆ</h3>
+          <ol id="idea-steps" class="step-list"></ol>
+        </div>
+      </div>
+
+      <div class="first-step-box">
+        <h3>เริ่มขั้นแรก</h3>
+        <p id="idea-first-step"></p>
+        <p class="criteria-line"><strong>เกณฑ์ว่าทำเสร็จ:</strong> <span id="idea-done-criteria"></span></p>
+        <p class="extension-line"><strong>ไอเดียต่อยอด:</strong> <span id="idea-extension"></span></p>
+      </div>
+
+      <div class="action-bar" role="group" aria-label="การจัดการโปรเจกต์ที่แนะนำ">
+        <button id="start-btn" type="button" class="btn btn-primary">เริ่มโปรเจกต์นี้</button>
+        <button id="complete-btn" type="button" class="btn btn-success">ทำโปรเจกต์นี้เสร็จแล้ว</button>
+        <button id="next-btn" type="button" class="btn btn-secondary">เสนอโปรเจกต์อื่น</button>
+        <button id="random-btn" type="button" class="btn btn-secondary">สุ่มโปรเจกต์</button>
+        <button id="easier-btn" type="button" class="btn btn-secondary">ยากเกินไป</button>
+        <button id="save-btn" type="button" class="btn btn-ghost">บันทึกไว้ทำภายหลัง</button>
+      </div>
+
+      <p id="feedback-banner" class="feedback-banner" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <aside class="sidebar-column" aria-label="โปรเจกต์ของฉันและการตั้งค่า">
+      <section class="panel" aria-labelledby="my-projects-heading">
+        <div class="panel-header">
+          <h2 id="my-projects-heading">โปรเจกต์ของฉัน</h2>
+          <button id="clear-history-btn" type="button" class="btn btn-danger-outline btn-sm">ล้างประวัติ</button>
+        </div>
+
+        <div class="my-section">
+          <h3>กำลังทำอยู่</h3>
+          <div id="active-project-slot" class="empty-state">ยังไม่ได้เริ่มโปรเจกต์ใด</div>
+        </div>
+
+        <div class="my-section">
+          <h3>บันทึกไว้ทำภายหลัง (<span id="saved-count">0</span>)</h3>
+          <ul id="saved-list" class="compact-list"></ul>
+        </div>
+
+        <div class="my-section">
+          <h3>ทำเสร็จแล้ว (<span id="completed-count">0</span>)</h3>
+          <ul id="completed-list" class="compact-list"></ul>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="profile-heading">
+        <details>
+          <summary id="profile-heading" class="profile-summary">โปรไฟล์ทักษะและประวัติเดิม (ปรับแก้ได้)</summary>
+          <form id="profile-form" class="profile-form">
+            <div class="form-field">
+              <label for="profile-weekly-hours">เวลาฝึกต่อสัปดาห์ (ชั่วโมง)</label>
+              <input id="profile-weekly-hours" type="number" min="2" max="60" value="20" />
+            </div>
+
+            <div class="form-field">
+              <label for="profile-max-difficulty">ระดับความท้าทายสูงสุดที่ต้องการ</label>
+              <select id="profile-max-difficulty">
+                <option value="1">ระดับ 1 — เริ่มต้น</option>
+                <option value="2">ระดับ 2 — กลาง</option>
+                <option value="3" selected>ระดับ 3 — ท้าทาย</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="profile-focus-category">หมวดที่อยากเน้นเป็นพิเศษ</label>
+              <select id="profile-focus-category">
+                <option value="balanced" selected>สมดุลทุกหมวดอัตโนมัติ</option>
+                <option value="web">เว็บ (HTML/CSS/JS)</option>
+                <option value="python">Python</option>
+                <option value="ai">พื้นฐาน AI</option>
+                <option value="roblox">Roblox Studio</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="profile-prior-work">ผลงานเดิมที่เคยทำแล้ว (เพื่อเลี่ยงการซ้ำ)</label>
+              <textarea id="profile-prior-work" rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-secondary btn-sm">บันทึกโปรไฟล์</button>
+          </form>
+        </details>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="confirm-clear-dialog" class="confirm-dialog" aria-labelledby="dialog-title">
+    <h2 id="dialog-title">ยืนยันการล้างประวัติทั้งหมด</h2>
+    <p>การดำเนินการนี้จะลบงานที่กำลังทำ งานที่ทำเสร็จ รายการที่บันทึกไว้ และประวัติการข้ามทั้งหมดออกจากเบราว์เซอร์</p>
+    <div class="dialog-actions">
+      <button id="cancel-clear-btn" type="button" class="btn btn-secondary">ยกเลิก</button>
+      <button id="confirm-clear-btn" type="button" class="btn btn-danger">ลบประวัติทั้งหมด</button>
+    </div>
+  </dialog>
+
+  <script src="ideas.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
