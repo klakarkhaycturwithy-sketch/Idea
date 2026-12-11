@@ -125,7 +125,8 @@
           </div>
 
           <div class="form-field form-field-wide">
-            <label for="skill-picker">ทักษะหรือหัวข้อที่มี / อยากฝึก (กดเลือกจากรายการ หรือพิมพ์เพิ่มเองด้านล่าง)</label>
+            <label for="skill-picker">ทักษะหรือหัวข้อที่มี / อยากฝึก (เลือกสายงานด้านบนเพื่อแนะนำอัตโนมัติ หรือเลือก/พิมพ์เพิ่มเอง)</label>
+            <p id="skill-auto-hint" class="skill-auto-hint" hidden></p>
             <select id="skill-picker">
               <option value="">-- กดเลือกทักษะหรือหัวข้อที่ต้องการเพิ่ม --</option>
               <option value="HTML">HTML</option>
@@ -238,7 +239,6 @@
 
         <div class="action-bar" role="group" aria-label="การจัดการโปรเจกต์ที่แนะนำ">
           <button id="start-btn" type="button" class="btn btn-primary">เริ่มโปรเจกต์นี้</button>
-          <button id="complete-btn" type="button" class="btn btn-success">ทำโปรเจกต์นี้เสร็จแล้ว</button>
           <button id="random-btn" type="button" class="btn btn-secondary">สุ่มโปรเจกต์ใหม่</button>
           <button id="next-btn" type="button" class="btn btn-secondary">เสนอโปรเจกต์ที่ตรงที่สุด</button>
           <button id="save-btn" type="button" class="btn btn-ghost">บันทึกไว้ทำภายหลัง</button>
@@ -265,11 +265,6 @@
             <h3>สนใจ / บันทึกไว้ทำภายหลัง (<span id="saved-count">0</span>)</h3>
             <ul id="saved-list" class="compact-list"></ul>
           </div>
-
-          <div class="my-section">
-            <h3>ทำเสร็จแล้ว (<span id="completed-count">0</span>)</h3>
-            <ul id="completed-list" class="compact-list"></ul>
-          </div>
         </div>
       </div>
     </section>
@@ -288,6 +283,11 @@
     <p>
       <strong>3. โอกาสต่อยอดสู่ผลงานจริง:</strong> ไอเดียทุกชิ้นเป็นจุดเริ่มต้นที่นำไปพัฒนาต่อเป็นพอร์ตโฟลิโอหรือผลงานใช้งานจริงได้ไม่จำกัด
       ความสำเร็จขึ้นอยู่กับการลงมือค้นคว้า ทดลอง และต่อยอดตามความสามารถของคุณ — ยิ่งลงมือทำ ทักษะยิ่งก้าวหน้าในแบบของคุณเอง
+    </p>
+    <p>
+      <strong>4. ข้อควรระวังเมื่อแก้ไขข้อมูลส่วนตัว:</strong> หากคุณแก้ไขระดับประสบการณ์หรือเปลี่ยนสายงานแล้วกด Save ใหม่โดยที่ยังไม่ได้กด
+      <strong>เริ่มโปรเจกต์นี้</strong> ไอเดียที่แสดงอยู่เดิมจะถูกสลับเป็นไอเดียใหม่ตามค่าล่าสุดทันที — หากถูกใจไอเดียไหนและอยากเก็บไว้ดูหรือเปิดดูไอเดียอื่นก่อน
+      แนะนำให้กด <strong>บันทึกไว้ทำภายหลัง</strong> ไว้ก่อนจะได้ไม่หลุดหาย
     </p>
     <div class="install-guide-box">
       <strong>วิธีติดตั้งเป็นแอปลงมือถือ (ใช้งานออฟไลน์ได้):</strong>
@@ -310,9 +310,20 @@
     </div>
   </dialog>
 
+  <dialog id="start-project-dialog" class="confirm-dialog start-dialog" aria-labelledby="start-dialog-title">
+    <span class="start-badge">เริ่มลงมือทำโปรเจกต์</span>
+    <h2 id="start-dialog-title">บันทึกเข้าสู่รายการ “เริ่มทำ / กำลังทำอยู่” แล้ว!</h2>
+    <p id="started-dialog-project-title" class="started-project-highlight"></p>
+    <p>ไอเดียนี้ถูกเก็บไว้ในแท็บ <strong>โปรเจกต์ของฉัน</strong> เรียบร้อยแล้ว สามารถกลับมาเปิดดูเป้าหมายและเทคโนโลยีที่ต้องศึกษาได้ตลอดเวลา</p>
+    <div class="dialog-actions">
+      <button id="go-to-history-btn" type="button" class="btn btn-secondary">ดูในโปรเจกต์ของฉัน</button>
+      <button id="close-start-dialog-btn" type="button" class="btn btn-success">ตกลง ลุยต่อเลย</button>
+    </div>
+  </dialog>
+
   <dialog id="confirm-clear-dialog" class="confirm-dialog" aria-labelledby="dialog-title">
     <h2 id="dialog-title">ยืนยันการล้างประวัติทั้งหมด</h2>
-    <p>การดำเนินการนี้จะลบโปรเจกต์ที่เริ่มทำ งานที่ทำเสร็จ รายการที่บันทึกไว้ และประวัติการสุ่มทั้งหมดออกจากเบราว์เซอร์ (ข้อมูลส่วนตัวที่ตั้งไว้จะถูกรีเซ็ตด้วย)</p>
+    <p>การดำเนินการนี้จะลบโปรเจกต์ที่เริ่มทำ รายการที่บันทึกไว้ และประวัติการสุ่มทั้งหมดออกจากเบราว์เซอร์ (ข้อมูลส่วนตัวที่ตั้งไว้จะถูกรีเซ็ตด้วย)</p>
     <div class="dialog-actions">
       <button id="cancel-clear-btn" type="button" class="btn btn-secondary">ยกเลิก</button>
       <button id="confirm-clear-btn" type="button" class="btn btn-danger">ลบประวัติทั้งหมด</button>

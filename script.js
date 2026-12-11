@@ -25,6 +25,17 @@ const TRACK_LABELS = {
   gamedev: "Game Dev (พัฒนาเกมหลากหลายเอนจิน)"
 };
 
+const TRACK_RECOMMENDED_SKILLS = {
+  general: ["HTML", "CSS", "JavaScript", "Python", "Git"],
+  frontend: ["HTML", "CSS", "JavaScript", "React", "Git"],
+  backend: ["Node.js", "Python", "MySQL", "Git"],
+  fullstack: ["HTML", "CSS", "React", "Node.js", "MySQL", "Git"],
+  python: ["Python", "Git"],
+  data: ["Python", "MySQL", "Git"],
+  ai: ["Python", "JavaScript", "NLP", "Machine Learning"],
+  gamedev: ["JavaScript", "C#", "Luau", "Godot Engine", "Git"]
+};
+
 const TECH_GLOSSARY = {
   "HTML": {
     what: "ภาษามาตรฐานสำหรับสร้างโครงสร้างและเนื้อหาหลักของหน้าเว็บ (หัวข้อ ปุ่ม ฟอร์ม ตาราง)",
@@ -230,6 +241,7 @@ const dom = {
   customTrackField: document.getElementById("custom-track-field"),
   profileCustomTrack: document.getElementById("profile-custom-track"),
   skillPicker: document.getElementById("skill-picker"),
+  skillAutoHint: document.getElementById("skill-auto-hint"),
   selectedSkillsList: document.getElementById("selected-skills-list"),
   profileSkills: document.getElementById("profile-skills"),
   profilePersonalNote: document.getElementById("profile-personal-note"),
@@ -248,7 +260,6 @@ const dom = {
   ideaDoneCriteria: document.getElementById("idea-done-criteria"),
   ideaExtension: document.getElementById("idea-extension"),
   startBtn: document.getElementById("start-btn"),
-  completeBtn: document.getElementById("complete-btn"),
   randomBtn: document.getElementById("random-btn"),
   nextBtn: document.getElementById("next-btn"),
   saveBtn: document.getElementById("save-btn"),
@@ -257,14 +268,16 @@ const dom = {
   startedList: document.getElementById("started-list"),
   savedCount: document.getElementById("saved-count"),
   savedList: document.getElementById("saved-list"),
-  completedCount: document.getElementById("completed-count"),
-  completedList: document.getElementById("completed-list"),
   clearHistoryBtn: document.getElementById("clear-history-btn"),
   confirmDialog: document.getElementById("confirm-clear-dialog"),
   cancelClearBtn: document.getElementById("cancel-clear-btn"),
   confirmClearBtn: document.getElementById("confirm-clear-btn"),
   welcomeDialog: document.getElementById("welcome-disclaimer-dialog"),
   acceptDisclaimerBtn: document.getElementById("accept-disclaimer-btn"),
+  startProjectDialog: document.getElementById("start-project-dialog"),
+  startedDialogProjectTitle: document.getElementById("started-dialog-project-title"),
+  goToHistoryBtn: document.getElementById("go-to-history-btn"),
+  closeStartDialogBtn: document.getElementById("close-start-dialog-btn"),
   techInfoDialog: document.getElementById("tech-info-dialog"),
   techDialogTitle: document.getElementById("tech-dialog-title"),
   techDialogWhat: document.getElementById("tech-dialog-what"),
@@ -737,8 +750,7 @@ function makeSmallButton(label, className, onClick) {
 function renderHistory(state) {
   const startedLen = state.startedIds.length;
   const savedLen = state.savedIds.length;
-  const completedLen = state.completedIds.length;
-  const myTotal = startedLen + savedLen + completedLen;
+  const myTotal = startedLen + savedLen;
 
   dom.myProjectsBadge.textContent = String(myTotal);
 
@@ -762,10 +774,12 @@ function renderHistory(state) {
         hideFeedback();
         switchTab("discover");
       });
-      const doneBtn = makeSmallButton("เสร็จแล้ว", "btn-success", () => {
-        markProjectCompleted(idea.id);
+      const removeStartedBtn = makeSmallButton("นำออก", "btn-ghost", () => {
+        appState.startedIds = appState.startedIds.filter((id) => id !== idea.id);
+        saveState(appState);
+        renderHistory(appState);
       });
-      dom.startedList.appendChild(createProjectListItem(idea, [openBtn, doneBtn]));
+      dom.startedList.appendChild(createProjectListItem(idea, [openBtn, removeStartedBtn]));
     });
   }
 
@@ -797,48 +811,41 @@ function renderHistory(state) {
       dom.savedList.appendChild(createProjectListItem(idea, [openBtn, removeBtn]));
     });
   }
-
-  dom.completedCount.textContent = String(completedLen);
-  dom.completedList.textContent = "";
-  if (completedLen === 0) {
-    const emptyLi = document.createElement("li");
-    emptyLi.className = "empty-state";
-    emptyLi.textContent = "ยังไม่มีโปรเจกต์ที่บันทึกว่าทำเสร็จ";
-    dom.completedList.appendChild(emptyLi);
-  } else {
-    [...state.completedIds].reverse().forEach((doneId) => {
-      const idea = findIdeaById(doneId);
-      if (!idea) {
-        return;
-      }
-      const openBtn = makeSmallButton("ดูซ้ำ", "btn-ghost", () => {
-        appState.currentRecommendationId = idea.id;
-        saveState(appState);
-        renderRecommendation(appState, idea, "history");
-        hideFeedback();
-        switchTab("discover");
-      });
-      dom.completedList.appendChild(createProjectListItem(idea, [openBtn]));
-    });
-  }
 }
 
-function markProjectCompleted(targetId) {
-  if (!targetId) {
+async function playStartProjectChime() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) {
     return;
   }
-  if (!appState.completedIds.includes(targetId)) {
-    appState.completedIds.push(targetId);
+  const sfxCtx = new AudioCtx();
+  if (sfxCtx.state === "suspended") {
+    try {
+      await sfxCtx.resume();
+    } catch {
+      return;
+    }
   }
-  appState.startedIds = appState.startedIds.filter((id) => id !== targetId);
-  appState.savedIds = appState.savedIds.filter((id) => id !== targetId);
+  const notes = [523.25, 659.25, 783.99];
+  const baseTime = sfxCtx.currentTime;
+  notes.forEach((freq, idx) => {
+    const osc = sfxCtx.createOscillator();
+    const gain = sfxCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, baseTime + idx * 0.09);
 
-  const nextIdea = selectRankedIdea(appState, targetId);
-  appState.currentRecommendationId = nextIdea ? nextIdea.id : null;
-  saveState(appState);
-  renderRecommendation(appState, nextIdea, "ranked");
-  renderHistory(appState);
-  showFeedback("บันทึกเข้าประวัติแล้ว! NextCode เสนอโปรเจกต์ใหม่เพื่อต่อยอดฝีมือให้เรียบร้อย");
+    gain.gain.setValueAtTime(0.0001, baseTime + idx * 0.09);
+    gain.gain.linearRampToValueAtTime(0.18, baseTime + idx * 0.09 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, baseTime + idx * 0.09 + 0.45);
+
+    osc.connect(gain);
+    gain.connect(sfxCtx.destination);
+    osc.start(baseTime + idx * 0.09);
+    osc.stop(baseTime + idx * 0.09 + 0.48);
+  });
+  window.setTimeout(() => {
+    sfxCtx.close().catch(() => {});
+  }, 1200);
 }
 
 /* ==================== SHOOTING STARS BACKGROUND ==================== */
@@ -1113,7 +1120,26 @@ dom.closeTechDialogBtn.addEventListener("click", () => {
   }
 });
 
-dom.profileTrack.addEventListener("change", updateCustomTrackVisibility);
+dom.profileTrack.addEventListener("change", () => {
+  updateCustomTrackVisibility();
+  const chosenTrack = dom.profileTrack.value;
+  if (chosenTrack === "custom") {
+    pickedSkillPills = [];
+    renderSelectedSkillPills();
+    dom.skillAutoHint.textContent = "คุณเลือกระบุสายงานเอง — กรุณาเลือกหรือพิมพ์ทักษะที่ต้องการด้วยตัวเอง";
+    dom.skillAutoHint.hidden = false;
+    return;
+  }
+  const recommended = TRACK_RECOMMENDED_SKILLS[chosenTrack];
+  if (recommended) {
+    pickedSkillPills = [...recommended];
+    renderSelectedSkillPills();
+    dom.skillAutoHint.textContent = "ระบบแนะนำทักษะพื้นฐานที่เหมาะกับสายงานนี้ให้อัตโนมัติ (กด × ลบ หรือเพิ่มเองได้)";
+    dom.skillAutoHint.hidden = false;
+  } else {
+    dom.skillAutoHint.hidden = true;
+  }
+});
 
 dom.skillPicker.addEventListener("change", () => {
   const chosenSkill = dom.skillPicker.value;
@@ -1183,7 +1209,7 @@ dom.profileForm.addEventListener("submit", (event) => {
   showFeedback("บันทึกข้อมูลส่วนตัวและซิงก์ไอเดียให้ตรงกับสายงาน ทักษะ และเวลาของคุณเรียบร้อยแล้ว");
 });
 
-dom.startBtn.addEventListener("click", () => {
+dom.startBtn.addEventListener("click", async () => {
   const currentId = appState.currentRecommendationId;
   if (!currentId) {
     return;
@@ -1194,11 +1220,27 @@ dom.startBtn.addEventListener("click", () => {
   appState.savedIds = appState.savedIds.filter((id) => id !== currentId);
   saveState(appState);
   renderHistory(appState);
-  showFeedback("บันทึกเข้า 'เริ่มทำ / กำลังทำอยู่' ในแท็บโปรเจกต์ของฉันแล้ว — ข้อมูลนี้จะถูกเก็บไว้ตลอด");
+
+  const startedIdea = findIdeaById(currentId);
+  dom.startedDialogProjectTitle.textContent = startedIdea ? startedIdea.title : "";
+  await playStartProjectChime();
+  if (dom.startProjectDialog && typeof dom.startProjectDialog.showModal === "function") {
+    dom.startProjectDialog.showModal();
+  }
 });
 
-dom.completeBtn.addEventListener("click", () => {
-  markProjectCompleted(appState.currentRecommendationId);
+dom.goToHistoryBtn.addEventListener("click", () => {
+  if (dom.startProjectDialog) {
+    dom.startProjectDialog.close();
+  }
+  switchTab("history");
+});
+
+dom.closeStartDialogBtn.addEventListener("click", () => {
+  if (dom.startProjectDialog) {
+    dom.startProjectDialog.close();
+  }
+  showFeedback("บันทึกเข้า 'เริ่มทำ / กำลังทำอยู่' ในแท็บโปรเจกต์ของฉันแล้ว");
 });
 
 dom.randomBtn.addEventListener("click", () => {
