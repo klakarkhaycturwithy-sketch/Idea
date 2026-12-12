@@ -1259,19 +1259,39 @@ function buildIdeaCopyText(idea, profile) {
     profile.track === "custom" && profile.customTrackText
       ? profile.customTrackText
       : TRACK_LABELS[profile.track] || "ทั่วไป";
+  const levelLabel = LEVEL_LABELS[profile.level] || "ไม่ระบุ";
+  const unitLabel = profile.timeUnit === "week" ? "ชั่วโมง/สัปดาห์" : "ชั่วโมง/วัน";
+  const personalNoteLine = profile.personalNote ? `- หมายเหตุส่วนตัว: ${profile.personalNote}\n` : "";
 
   return [
-    `โปรเจกต์: ${idea.title}`,
-    `สายงานที่เลือก: ${trackLabel} | หมวด: ${CATEGORY_LABELS[idea.category] || idea.category}`,
-    `คำอธิบาย: ${idea.description}`,
-    `ปัญหาหรือประโยชน์ที่ได้: ${idea.problem}`,
-    `เป้าหมายของโปรเจกต์: ${idea.goal}`,
-    `ภาษาโปรแกรม ทักษะ และหัวข้อที่ต้องศึกษา: ${stackText}`,
-    `เวลาโดยประมาณ: ${timeSummary.headline}`,
-    `สิ่งที่ต้องทำให้ได้จริง: ${idea.doneCriteria}`,
-    `แนวทางต่อยอด: ${idea.nextExtension}`,
-    `คำสำคัญสำหรับค้นคว้าต่อด้วยตัวเอง: ${stackText} + "${idea.title.split("—")[0].trim()}"`
-  ].join("\n");
+    `คุณคือโค้ชพัฒนาทักษะการเขียนโค้ดของผม ช่วยแนะนำแนวทางค้นคว้า วางโครงสร้าง และเริ่มสร้างโปรเจกต์นี้ให้เหมาะกับพื้นฐานของผมครับ`,
+    ``,
+    `## ข้อมูลพื้นฐานของผม`,
+    `- สายงาน / แนวทางที่ต้องการ: ${trackLabel}`,
+    `- ระดับประสบการณ์: ${levelLabel}`,
+    `- เวลาที่สะดวกฝึก: ${profile.timeAmount} ${unitLabel}`,
+    `- ทักษะที่มีหรืออยากฝึก: ${profile.skillsText || stackText}`,
+    `${personalNoteLine}`.trimEnd(),
+    ``,
+    `## ข้อมูลโปรเจกต์ที่เลือกจาก NextCode`,
+    `- ชื่อโปรเจกต์: ${idea.title}`,
+    `- หมวดหมู่: ${CATEGORY_LABELS[idea.category] || idea.category}`,
+    `- คำอธิบาย: ${idea.description}`,
+    `- ปัญหาหรือประโยชน์ที่ได้: ${idea.problem}`,
+    `- เป้าหมายของโปรเจกต์: ${idea.goal}`,
+    `- ภาษาโปรแกรม ทักษะ และหัวข้อที่เกี่ยวข้อง: ${stackText}`,
+    `- เวลาโดยประมาณ: ${timeSummary.headline}`,
+    `- เกณฑ์ที่ถือว่าใช้งานได้จริง: ${idea.doneCriteria}`,
+    `- แนวทางต่อยอดหลังทำเสร็จ: ${idea.nextExtension}`,
+    ``,
+    `## สิ่งที่อยากให้คุณช่วย`,
+    `1. สรุปว่าผมต้องไปค้นคว้าหัวข้อไหนก่อน-หลัง และแนะนำคำค้นหาหรือเอกสารทางการ (Official Docs) ที่ควรอ่าน`,
+    `2. ช่วยวางโครงสร้างโฟลเดอร์และแบ่งงานเป็นช่วงสั้น ๆ ให้พอดีกับเวลา ${profile.timeAmount} ${unitLabel} ของผม`,
+    `3. อย่าส่งโค้ดทั้งโปรเจกต์มาพร้อมกัน ให้สอนทีละขั้นเพื่อให้ผมฝึกคิดและลงมือเขียนโค้ดเอง`,
+    `4. บอกเฉพาะขั้นตอนแรกที่ผมต้องลงมือทำก่อน พร้อมวิธีตรวจสอบว่าขั้นแรกทำสำเร็จแล้ว`
+  ]
+    .filter((line, index, arr) => !(line === "" && arr[index - 1] === ""))
+    .join("\n");
 }
 
 async function copyTextToClipboard(text) {
@@ -1308,9 +1328,9 @@ dom.copyIdeaBtn.addEventListener("click", async () => {
   const briefText = buildIdeaCopyText(currentIdea, appState.profile);
   const success = await copyTextToClipboard(briefText);
   if (success) {
-    const originalLabel = "คัดลอกข้อมูลไอเดียทั้งหมด (เพื่อนำไปค้นคว้าด้วยตัวเอง)";
-    dom.copyIdeaBtn.textContent = "คัดลอกข้อมูลเรียบร้อยแล้ว!";
-    showFeedback("คัดลอกข้อมูลโปรเจกต์ครบชุดลงคลิปบอร์ดแล้ว — นำไปวางค้นหาข้อมูลหรือวางแผนต่อได้เลย");
+    const originalLabel = "คัดลอกเป็น Prompt (นำไปวางค้นคว้าหรือถาม AI ต่อได้เลย)";
+    dom.copyIdeaBtn.textContent = "คัดลอก Prompt เรียบร้อยแล้ว!";
+    showFeedback("คัดลอก Prompt พร้อมข้อมูลโปรไฟล์และรายละเอียดโปรเจกต์แล้ว — นำไปวางถาม AI หรือค้นคว้าต่อได้เลย");
     window.setTimeout(() => {
       dom.copyIdeaBtn.textContent = originalLabel;
     }, 2200);
