@@ -376,6 +376,19 @@ body {
   border: 1px solid hsla(212, 92%, 62%, 0.35);
 }
 
+.badge-offline {
+  background-color: hsla(32, 90%, 55%, 0.16);
+  color: hsl(42, 95%, 75%);
+  border: 1px solid hsla(42, 90%, 55%, 0.42);
+}
+
+.copy-lang-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
 .idea-description {
   font-size: 1rem;
 }

@@ -1,10 +1,10 @@
-const CACHE_NAME = "nextcode-pwa-v15";
+const CACHE_NAME = "nextcode-pwa-v16";
 const APP_SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=15",
-  "./ideas.js?v=15",
-  "./script.js?v=15",
+  "./style.css?v=16",
+  "./ideas.js?v=16",
+  "./script.js?v=16",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
@@ -13,7 +13,13 @@ const APP_SHELL_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        APP_SHELL_ASSETS.map((assetUrl) =>
+          cache.add(new Request(assetUrl, { cache: "reload" }))
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -31,6 +37,21 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+function fetchWithTimeout(request, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Network timeout")), timeoutMs);
+    fetch(request, { cache: "no-cache" })
+      .then((response) => {
+        clearTimeout(timer);
+        resolve(response);
+      })
+      .catch((error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
+  });
+}
+
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") {
     return;
@@ -42,7 +63,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    fetch(event.request, { cache: "no-cache" })
+    fetchWithTimeout(event.request, 2000)
       .then((networkResponse) => {
         if (networkResponse && networkResponse.ok) {
           const responseClone = networkResponse.clone();
@@ -50,8 +71,18 @@ self.addEventListener("fetch", (event) => {
         }
         return networkResponse;
       })
-      .catch(() =>
-        caches.match(event.request).then((cachedResponse) => cachedResponse || caches.match("./index.html"))
-      )
+      .catch(async () => {
+        const exactOrIgnoreSearch = await caches.match(event.request, { ignoreSearch: true });
+        if (exactOrIgnoreSearch) {
+          return exactOrIgnoreSearch;
+        }
+        if (event.request.mode === "navigate") {
+          const shell = await caches.match("./index.html");
+          if (shell) {
+            return shell;
+          }
+        }
+        return caches.match("./");
+      })
   );
 });

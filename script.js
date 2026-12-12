@@ -257,6 +257,82 @@ const TECH_GLOSSARY = {
   "CSP": {
     what: "Content-Security-Policy — HTTP Header ที่กำหนดว่าหน้าเว็บอนุญาตให้โหลดสคริปต์หรือรูปจากแหล่งใดได้บ้าง",
     usage: "ใช้ป้องกันการโจมตีแบบ Cross-Site Scripting (XSS) และการฝังสคริปต์แปลกปลอม"
+  },
+  "Tailwind CSS": {
+    what: "Utility-First CSS Framework ที่ใช้คลาสสั้น ๆ จัดแต่งเลย์เอาต์ สี และ Responsive ได้รวดเร็ว",
+    usage: "ใช้สร้าง UI สมัยใหม่โดยไม่ต้องสลับเขียนไฟล์ CSS แยกยาว ๆ"
+  },
+  "Next.js": {
+    what: "Full-Stack React Framework ที่รองรับ Routing, SSR, API Routes และการปรับแต่งประสิทธิภาพเว็บ",
+    usage: "ใช้สร้างเว็บแอป React ระดับโปรดักชันที่มีทั้งหน้าบ้านและ API หลังบ้านในโปรเจกต์เดียว"
+  },
+  "Angular": {
+    what: "Front-end Framework ครบเครื่องจาก Google ที่ใช้ TypeScript เป็นหลักและมีโครงสร้างโมดูลชัดเจน",
+    usage: "ใช้พัฒนาเว็บแอปขนาดใหญ่ที่มีระบบฟอร์ม Routing และ Dependency Injection ในตัว"
+  },
+  "Svelte": {
+    what: "UI Framework ที่คอมไพล์โค้ดเป็น JavaScript ล้วนตั้งแต่ตอน Build ทำให้ไฟล์เล็กและทำงานเร็ว",
+    usage: "ใช้สร้างหน้าเว็บเชิงโต้ตอบด้วยโค้ดสั้นกระชับและมี Reactivity ในตัว"
+  },
+  "Express / Fastify": {
+    what: "เว็บเฟรมเวิร์กยอดนิยมฝั่ง Node.js สำหรับสร้าง REST API และจัดการ Middleware",
+    usage: "ใช้รับส่ง HTTP Request ตรวจสอบ Token เชื่อมต่อฐานข้อมูล และจัดการ Error ฝั่งเซิร์ฟเวอร์"
+  },
+  "FastAPI / Django": {
+    what: "เว็บเฟรมเวิร์กฝั่ง Python (FastAPI เด่นเรื่อง API ความเร็วสูงและ Docs อัตโนมัติ, Django เด่นเรื่องระบบครบชุด)",
+    usage: "ใช้สร้าง Backend API, ระบบ Admin และเชื่อมฐานข้อมูลด้วย Python"
+  },
+  "Spring Boot": {
+    what: "เฟรมเวิร์กระดับองค์กรของภาษา Java ที่ช่วยให้สร้าง REST API และ Microservices ได้เร็ว",
+    usage: "ใช้พัฒนา Backend ขนาดใหญ่ที่มีระบบ Security, Validation และเชื่อมฐานข้อมูลด้วย JPA"
+  },
+  "GraphQL": {
+    what: "ภาษาสอบถามข้อมูลสำหรับ API ที่ให้หน้าบ้านระบุเฉพาะฟิลด์ที่ต้องการได้ในคำขอเดียว",
+    usage: "ใช้แก้ปัญหาการดึงข้อมูลเกินจำเป็นหรือต้องยิงหลาย Endpoint พร้อมกัน"
+  },
+  "PostgreSQL": {
+    what: "ฐานข้อมูลเชิงสัมพันธ์โอเพนซอร์สที่ทรงพลัง รองรับ JSONB, Transaction ซับซ้อน และ Index หลายแบบ",
+    usage: "ใช้จัดเก็บข้อมูลธุรกิจระดับโปรดักชันที่ต้องการความถูกต้องและความสามารถการสืบค้นสูง"
+  },
+  "MongoDB": {
+    what: "ฐานข้อมูลแบบ NoSQL ที่เก็บข้อมูลเป็นเอกสาร JSON (Document) ยืดหยุ่นไม่ต้องฟิกส์คอลัมน์ตายตัว",
+    usage: "ใช้เก็บข้อมูลที่มีโครงสร้างเปลี่ยนแปลงบ่อย เช่น เนื้อหาบทความ แค็ตตาล็อก หรือ Log"
+  },
+  "Redis": {
+    what: "ฐานข้อมูล In-Memory ความเร็วสูงมากสำหรับ Caching, Session และคิวข้อความ",
+    usage: "ใช้ทำ Rate Limiter, แคชผลลัพธ์ API และเก็บคิวงานเบื้องหลัง"
+  },
+  "Flutter": {
+    what: "UI Toolkit ของ Google ที่ใช้ภาษา Dart สร้างแอปมือถือ Android, iOS และเว็บจากโค้ดชุดเดียว",
+    usage: "ใช้พัฒนาแอปมือถือที่มีแอนิเมชันลื่น 60fps และหน้าตาเหมือนกันทุกแพลตฟอร์ม"
+  },
+  "Kubernetes": {
+    what: "ระบบจัดการและขยายจำนวน Container (Container Orchestration) อัตโนมัติระดับโปรดักชัน",
+    usage: "ใช้บริหารจัดการหลาย Docker Container กระจายโหลด และกู้คืนเมื่อบริการล่ม"
+  },
+  "GitHub Actions (CI/CD)": {
+    what: "ระบบ Automation บน GitHub ที่สั่งรันเทส ตรวจโค้ด และ Deploy เว็บอัตโนมัติเมื่อ Push โค้ด",
+    usage: "ใช้สร้างท่อ CI รัน Unit Test / Playwright ทุกครั้งที่มีการแก้ไขโค้ด"
+  },
+  "Linux CLI": {
+    what: "การควบคุมระบบปฏิบัติการเซิร์ฟเวอร์ผ่านบรรทัดคำสั่ง (bash, grep, ssh, systemd, permissions)",
+    usage: "ใช้ตั้งค่าเซิร์ฟเวอร์ ดูไฟล์ Log และจัดการเซอร์วิสในสาย DevOps และ Backend"
+  },
+  "JUnit": {
+    what: "เฟรมเวิร์กมาตรฐานสำหรับเขียน Unit Test ในภาษา Java",
+    usage: "ใช้ทดสอบเมธอดและคลาสธุรกิจอัตโนมัติทุกครั้งก่อนปรับแก้โค้ด"
+  },
+  "Unit Testing": {
+    what: "การเขียนโค้ดทดสอบฟังก์ชันย่อย ๆ เพื่อยืนยันว่าทำงานถูกต้องและป้องกันบั๊กย้อนกลับ",
+    usage: "ใช้ตรวจ Edge Cases เช่น ค่า 0 ค่าติดลบ หรือข้อมูลว่างก่อนนำระบบไปใช้งานจริง"
+  },
+  "OWASP / Security": {
+    what: "มาตรฐานความปลอดภัยเว็บแอป (เช่น การป้องกัน XSS, SQL Injection, CSRF และ Broken Auth)",
+    usage: "ใช้ตรวจสอบจุดอ่อนของโค้ดและตั้งค่าระบบยืนยันตัวตน/สิทธิ์ให้ปลอดภัย"
+  },
+  "RAG / Retrieval": {
+    what: "Retrieval-Augmented Generation — เทคนิคค้นหาข้อมูลจากคลังเอกสารมาก่อนแล้วส่งให้ระบบสร้างคำตอบอ้างอิง",
+    usage: "ใช้สร้างระบบถาม–ตอบจากเอกสารส่วนตัวโดยลดการแต่งคำตอบมั่ว"
   }
 };
 
@@ -280,6 +356,7 @@ const dom = {
   starCanvas: document.getElementById("starfield-canvas"),
   cursorGlow: document.getElementById("cursor-glow"),
   musicToggleBtn: document.getElementById("music-toggle-btn"),
+  offlineBadge: document.getElementById("offline-badge"),
   installAppBtn: document.getElementById("install-app-btn"),
   tabDiscover: document.getElementById("tab-discover"),
   tabHistory: document.getElementById("tab-history"),
@@ -347,7 +424,11 @@ const dom = {
   randomDialogCurrentTitle: document.getElementById("random-dialog-current-title"),
   cancelRandomBtn: document.getElementById("cancel-random-btn"),
   saveAndRandomBtn: document.getElementById("save-and-random-btn"),
-  confirmRandomBtn: document.getElementById("confirm-random-btn")
+  confirmRandomBtn: document.getElementById("confirm-random-btn"),
+  copyLangDialog: document.getElementById("copy-lang-dialog"),
+  copyThBtn: document.getElementById("copy-th-btn"),
+  copyEnBtn: document.getElementById("copy-en-btn"),
+  cancelCopyBtn: document.getElementById("cancel-copy-btn")
 };
 
 const IS_LOCAL_TEST_PREVIEW =
@@ -1270,8 +1351,18 @@ function initApp() {
     renderRecommendation(appState, initialIdea, savedCurrent ? "random" : "ranked");
   }
 
+function syncOfflineStatus() {
+  if (!dom.offlineBadge) {
+    return;
+  }
+  dom.offlineBadge.hidden = navigator.onLine;
+}
+
   renderHistory(appState);
   updateMusicButton();
+  syncOfflineStatus();
+  window.addEventListener("online", syncOfflineStatus);
+  window.addEventListener("offline", syncOfflineStatus);
   initStarfield();
   initCursorGlow();
 
@@ -1417,7 +1508,63 @@ dom.profileForm.addEventListener("submit", (event) => {
   showFeedback("บันทึกข้อมูลส่วนตัวและซิงก์ไอเดียให้ตรงกับสายงาน ทักษะ และเวลาของคุณเรียบร้อยแล้ว");
 });
 
-function buildIdeaCopyText(idea, profile) {
+function buildEnglishCopyPrompt(idea, profile) {
+  const uniqueLanguages = [...new Set(idea.languages || [])];
+  const uniqueSkills = [...new Set(idea.skills || [])];
+  const allStack = [...new Set([...uniqueLanguages, ...uniqueSkills])];
+  const langText = uniqueLanguages.join(", ");
+  const skillText = uniqueSkills.join(", ");
+  const trackLabel =
+    profile.track === "custom" && profile.customTrackText
+      ? profile.customTrackText
+      : TRACK_LABELS[profile.track] || "General Software Engineering";
+  const levelLabel = LEVEL_LABELS[profile.level] || "Developer";
+  const unitLabel = profile.timeUnit === "week" ? "hours/week" : "hours/day";
+  const personalNoteLine = profile.personalNote ? `- Additional personal notes: ${profile.personalNote}` : "";
+  const techLines = allStack.map((tag) => `  - ${tag}`);
+
+  return [
+    `You are my senior software engineering mentor and coding coach. Help me research, architect, and build the project below step by step so I can learn deeply and create real working software.`,
+    ``,
+    `## 1. My Profile & Context`,
+    `- Target Track / Goal: ${trackLabel}`,
+    `- Experience Level: ${levelLabel}`,
+    `- Available Study Time: ${profile.timeAmount} ${unitLabel}`,
+    `- Programming Languages: ${profile.languagesText || langText}`,
+    `- Frameworks, Tools & Skills: ${profile.skillsText || skillText}`,
+    personalNoteLine,
+    ``,
+    `## 2. Project Specification (from NextCode)`,
+    `- Project Title: ${idea.title}`,
+    `- Category: ${CATEGORY_LABELS[idea.category] || idea.category}`,
+    `- Overview: ${idea.description}`,
+    `- Problem Solved / Value: ${idea.problem}`,
+    `- Core Goal: ${idea.goal}`,
+    `- Programming Languages: ${langText}`,
+    `- Related Skills & Concepts: ${skillText}`,
+    `- Estimated Scope: ~${idea.estimatedHours} hours total (${idea.timeReason})`,
+    `- Definition of Done: ${idea.doneCriteria}`,
+    `- Next-Level Extension: ${idea.nextExtension}`,
+    ``,
+    `## 3. Technologies & Concepts to Study`,
+    ...techLines,
+    ``,
+    `## 4. Coaching Instructions`,
+    `1. **Research Roadmap:** Order the exact concepts I should study first, plus search keywords and official documentation links to read.`,
+    `2. **System Architecture:** Help me design a clean folder structure, data flow, and data model/API/state tailored to my "${levelLabel}" level.`,
+    `3. **Time-Boxed Milestones:** Break the build into small verifiable milestones that fit my schedule of ${profile.timeAmount} ${unitLabel}.`,
+    `4. **Common Pitfalls & Edge Cases:** Warn me about security, performance, or logic bugs common in this type of project.`,
+    `5. **Portfolio Extensions:** Suggest 2–3 practical upgrades after completing the core version.`,
+    `6. **Interactive Guidance:** Do NOT dump the full project code at once. Ask 2 quick comprehension check questions and give me ONLY Step 1 to implement first, along with how to verify it works.`
+  ]
+    .filter((line, index, arr) => !(line === "" && (index === 0 || arr[index - 1] === "")))
+    .join("\n");
+}
+
+function buildIdeaCopyText(idea, profile, lang = "th") {
+  if (lang === "en") {
+    return buildEnglishCopyPrompt(idea, profile);
+  }
   const timeSummary = buildTimeSummary(idea, profile);
   const uniqueLanguages = [...new Set(idea.languages || [])];
   const uniqueSkills = [...new Set(idea.skills || [])];
@@ -1500,22 +1647,49 @@ async function copyTextToClipboard(text) {
   return copied;
 }
 
-dom.copyIdeaBtn.addEventListener("click", async () => {
+async function executeCopyPrompt(lang) {
   const currentIdea = findIdeaById(appState.currentRecommendationId);
   if (!currentIdea) {
     return;
   }
-  const briefText = buildIdeaCopyText(currentIdea, appState.profile);
+  const briefText = buildIdeaCopyText(currentIdea, appState.profile, lang);
   const success = await copyTextToClipboard(briefText);
+  if (dom.copyLangDialog && dom.copyLangDialog.open) {
+    dom.copyLangDialog.close();
+  }
   if (success) {
     const originalLabel = "คัดลอกเป็น Prompt (นำไปวางค้นคว้าหรือถาม AI ต่อได้เลย)";
-    dom.copyIdeaBtn.textContent = "คัดลอก Prompt เรียบร้อยแล้ว!";
-    showFeedback("คัดลอก Prompt พร้อมข้อมูลโปรไฟล์และรายละเอียดโปรเจกต์แล้ว — นำไปวางถาม AI หรือค้นคว้าต่อได้เลย");
+    dom.copyIdeaBtn.textContent = lang === "en" ? "คัดลอก English Prompt แล้ว!" : "คัดลอก Prompt ภาษาไทยแล้ว!";
+    showFeedback(
+      lang === "en"
+        ? "คัดลอก Prompt ภาษาอังกฤษแบบละเอียดลงคลิปบอร์ดแล้ว — นำไปวางถาม AI ต่อได้เลย"
+        : "คัดลอก Prompt ภาษาไทยแบบละเอียดลงคลิปบอร์ดแล้ว — นำไปวางถาม AI ต่อได้เลย"
+    );
     window.setTimeout(() => {
       dom.copyIdeaBtn.textContent = originalLabel;
     }, 2200);
   } else {
     showFeedback("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกข้อความจากหน้าจอแทน");
+  }
+}
+
+dom.copyIdeaBtn.addEventListener("click", () => {
+  const currentIdea = findIdeaById(appState.currentRecommendationId);
+  if (!currentIdea) {
+    return;
+  }
+  if (dom.copyLangDialog && typeof dom.copyLangDialog.showModal === "function") {
+    dom.copyLangDialog.showModal();
+    return;
+  }
+  executeCopyPrompt("th");
+});
+
+dom.copyThBtn.addEventListener("click", () => executeCopyPrompt("th"));
+dom.copyEnBtn.addEventListener("click", () => executeCopyPrompt("en"));
+dom.cancelCopyBtn.addEventListener("click", () => {
+  if (dom.copyLangDialog) {
+    dom.copyLangDialog.close();
   }
 });
 

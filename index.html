@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="stylesheet" href="style.css?v=16" />
 </head>
 <body>
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
@@ -28,6 +28,7 @@
         <p class="storage-notice">ข้อมูลเก็บในเครื่องนี้ เห็นได้เฉพาะคุณคนเดียว ไม่ซิงก์ข้ามอุปกรณ์</p>
       </div>
       <div class="header-actions">
+        <span id="offline-badge" class="badge badge-offline" hidden>โหมดออฟไลน์</span>
         <button id="music-toggle-btn" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">
           เพลง: ปิด
         </button>
@@ -159,26 +160,70 @@
           <div class="form-field">
             <label for="skill-picker">ทักษะโปรแกรม / เฟรมเวิร์ก และหัวข้อ</label>
             <select id="skill-picker">
-              <option value="">-- เลือกทักษะ / เครื่องมือ --</option>
-              <option value="HTML">HTML</option>
-              <option value="CSS">CSS</option>
-              <option value="React">React</option>
-              <option value="React Native">React Native</option>
-              <option value="Vue">Vue</option>
-              <option value="Node.js">Node.js</option>
-              <option value="MySQL">MySQL / ฐานข้อมูล</option>
-              <option value="REST API">REST API</option>
-              <option value="WebSockets">WebSockets</option>
-              <option value="Git">Git</option>
-              <option value="Docker">Docker</option>
-              <option value="Nginx">Nginx</option>
-              <option value="Playwright">Playwright</option>
-              <option value="Godot Engine">Godot Engine</option>
-              <option value="Unity">Unity</option>
-              <option value="NLP">AI / NLP</option>
-              <option value="Machine Learning">Machine Learning</option>
-              <option value="Game Loop">Game Loop</option>
-              <option value="State Machine">State Machine</option>
+              <option value="">-- เลือกทักษะ / เฟรมเวิร์ก / เครื่องมือ --</option>
+              <optgroup label="Frontend &amp; UI/UX">
+                <option value="HTML">HTML</option>
+                <option value="CSS">CSS</option>
+                <option value="Tailwind CSS">Tailwind CSS</option>
+                <option value="React">React</option>
+                <option value="Next.js">Next.js</option>
+                <option value="Vue">Vue</option>
+                <option value="Angular">Angular</option>
+                <option value="Svelte">Svelte</option>
+                <option value="Accessibility">Accessibility (WCAG)</option>
+                <option value="CSS Variables">CSS Variables &amp; Design Tokens</option>
+              </optgroup>
+              <optgroup label="Backend, API &amp; Databases">
+                <option value="Node.js">Node.js</option>
+                <option value="Express / Fastify">Express / Fastify</option>
+                <option value="FastAPI / Django">FastAPI / Django</option>
+                <option value="Spring Boot">Spring Boot</option>
+                <option value="REST API">REST API</option>
+                <option value="GraphQL">GraphQL</option>
+                <option value="WebSockets">WebSockets</option>
+                <option value="JWT">JWT Authentication</option>
+                <option value="MySQL">MySQL</option>
+                <option value="PostgreSQL">PostgreSQL</option>
+                <option value="MongoDB">MongoDB</option>
+                <option value="Redis">Redis</option>
+                <option value="SQLite">SQLite</option>
+              </optgroup>
+              <optgroup label="Mobile &amp; Game Dev">
+                <option value="React Native">React Native</option>
+                <option value="Flutter">Flutter</option>
+                <option value="Android Studio">Android Studio</option>
+                <option value="SwiftUI">SwiftUI</option>
+                <option value="Godot Engine">Godot Engine</option>
+                <option value="Unity">Unity</option>
+                <option value="Roblox Studio">Roblox Studio</option>
+                <option value="Game Loop">Game Loop &amp; Physics</option>
+                <option value="State Machine">State Machine</option>
+                <option value="Object Pooling">Object Pooling</option>
+                <option value="PathfindingService">Pathfinding / AI Movement</option>
+              </optgroup>
+              <optgroup label="DevOps, QA &amp; Cybersecurity">
+                <option value="Git">Git &amp; GitHub</option>
+                <option value="Docker">Docker</option>
+                <option value="Kubernetes">Kubernetes</option>
+                <option value="GitHub Actions (CI/CD)">GitHub Actions (CI/CD)</option>
+                <option value="Nginx">Nginx</option>
+                <option value="Linux CLI">Linux CLI</option>
+                <option value="Playwright">Playwright</option>
+                <option value="pytest">pytest</option>
+                <option value="JUnit">JUnit</option>
+                <option value="Unit Testing">Unit Testing / TDD</option>
+                <option value="OWASP / Security">OWASP &amp; Web Security</option>
+              </optgroup>
+              <optgroup label="Data &amp; AI">
+                <option value="NLP">AI / NLP</option>
+                <option value="Machine Learning">Machine Learning</option>
+                <option value="Neural Networks">Neural Networks</option>
+                <option value="TF-IDF">TF-IDF &amp; Vector Search</option>
+                <option value="RAG / Retrieval">RAG / Retrieval</option>
+                <option value="Data Cleaning">Data Cleaning &amp; Analysis</option>
+                <option value="ETL">ETL Pipeline</option>
+                <option value="Prompt Engineering">Prompt Engineering</option>
+              </optgroup>
             </select>
 
             <div id="selected-skills-list" class="selected-skills-list" aria-live="polite" hidden></div>
@@ -371,6 +416,16 @@
     </div>
   </dialog>
 
+  <dialog id="copy-lang-dialog" class="confirm-dialog" aria-labelledby="copy-lang-title">
+    <h2 id="copy-lang-title">เลือกภาษาของ Prompt ที่ต้องการคัดลอก</h2>
+    <p>เลือกรูปแบบ Prompt สำหรับนำไปวางค้นคว้าหรือถาม AI ต่อ (ข้อมูลครบถ้วนทั้ง 2 ภาษา)</p>
+    <div class="copy-lang-actions">
+      <button id="copy-th-btn" type="button" class="btn btn-primary">คัดลอก Prompt ภาษาไทย (TH)</button>
+      <button id="copy-en-btn" type="button" class="btn btn-success">Copy English Prompt (EN)</button>
+      <button id="cancel-copy-btn" type="button" class="btn btn-secondary">ยกเลิก</button>
+    </div>
+  </dialog>
+
   <dialog id="confirm-clear-dialog" class="confirm-dialog" aria-labelledby="dialog-title">
     <h2 id="dialog-title">ยืนยันการล้างประวัติทั้งหมด</h2>
     <p>การดำเนินการนี้จะลบโปรเจกต์ที่เริ่มทำ รายการที่บันทึกไว้ และประวัติการสุ่มทั้งหมดออกจากเบราว์เซอร์ (ข้อมูลส่วนตัวที่ตั้งไว้จะถูกรีเซ็ตด้วย)</p>
@@ -380,7 +435,7 @@
     </div>
   </dialog>
 
-  <script src="ideas.js?v=15"></script>
-  <script src="script.js?v=15"></script>
+  <script src="ideas.js?v=16"></script>
+  <script src="script.js?v=16"></script>
 </body>
 </html>
