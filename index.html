@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body>
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
@@ -252,9 +252,8 @@
 
         <div class="action-bar" role="group" aria-label="การจัดการโปรเจกต์ที่แนะนำ">
           <button id="start-btn" type="button" class="btn btn-primary">เริ่มโปรเจกต์นี้</button>
-          <button id="random-btn" type="button" class="btn btn-secondary">สุ่มโปรเจกต์ใหม่</button>
-          <button id="next-btn" type="button" class="btn btn-secondary">เสนอโปรเจกต์ที่ตรงที่สุด</button>
-          <button id="save-btn" type="button" class="btn btn-ghost">บันทึกไว้ทำภายหลัง</button>
+          <button id="random-btn" type="button" class="btn btn-shuffle">สุ่มโปรเจกต์ใหม่</button>
+          <button id="save-btn" type="button" class="btn btn-bookmark">บันทึกไว้ทำภายหลัง</button>
         </div>
 
         <p id="feedback-banner" class="feedback-banner" role="status" aria-live="polite" hidden></p>
@@ -343,7 +342,7 @@
     </div>
   </dialog>
 
-  <script src="ideas.js?v=10"></script>
-  <script src="script.js?v=10"></script>
+  <script src="ideas.js?v=11"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>

@@ -303,7 +303,6 @@ const dom = {
   copyIdeaBtn: document.getElementById("copy-idea-btn"),
   startBtn: document.getElementById("start-btn"),
   randomBtn: document.getElementById("random-btn"),
-  nextBtn: document.getElementById("next-btn"),
   saveBtn: document.getElementById("save-btn"),
   feedbackBanner: document.getElementById("feedback-banner"),
   startedCount: document.getElementById("started-count"),
@@ -1104,6 +1103,69 @@ async function stopAmbientMusic() {
 
 /* ==================== APP INIT & EVENTS ==================== */
 const appState = loadState();
+let isShufflingIdea = false;
+
+function playRandomIdeaAnimation(finalIdea, reasonMode = "random") {
+  if (!finalIdea) {
+    renderRecommendation(appState, finalIdea, reasonMode);
+    return Promise.resolve();
+  }
+
+  if (!dom.ideaCardSection) {
+    renderRecommendation(appState, finalIdea, reasonMode);
+    return Promise.resolve();
+  }
+
+  const previewPool = getStrictProfilePool(ALL_IDEAS, appState);
+  const candidates = previewPool.length > 1 ? previewPool : ALL_IDEAS;
+  const stepDelays = [55, 65, 80, 95, 115, 140];
+
+  isShufflingIdea = true;
+  if (dom.randomBtn) {
+    dom.randomBtn.disabled = true;
+  }
+  if (dom.saveBtn) {
+    dom.saveBtn.disabled = true;
+  }
+
+  dom.ideaCardSection.classList.remove("is-revealed");
+  dom.ideaCardSection.classList.add("is-shuffling");
+  renderRecommendation(appState, finalIdea, reasonMode);
+  dom.ideaReason.textContent = "กำลังสุ่มและจัดชุดไอเดียที่เหมาะกับคุณ...";
+
+  return new Promise((resolve) => {
+    let stepIndex = 0;
+
+    function runFrame() {
+      if (stepIndex < stepDelays.length) {
+        const sample = candidates[Math.floor(Math.random() * candidates.length)];
+        if (sample) {
+          dom.ideaTitle.textContent = sample.title;
+          dom.ideaCategory.textContent = CATEGORY_LABELS[sample.category] || sample.category;
+        }
+        const waitMs = stepDelays[stepIndex];
+        stepIndex += 1;
+        window.setTimeout(runFrame, waitMs);
+        return;
+      }
+
+      dom.ideaCardSection.classList.remove("is-shuffling");
+      renderRecommendation(appState, finalIdea, reasonMode);
+      void dom.ideaCardSection.offsetWidth;
+      dom.ideaCardSection.classList.add("is-revealed");
+      isShufflingIdea = false;
+      if (dom.randomBtn) {
+        dom.randomBtn.disabled = false;
+      }
+      if (dom.saveBtn) {
+        dom.saveBtn.disabled = false;
+      }
+      resolve();
+    }
+
+    runFrame();
+  });
+}
 
 function initApp() {
   const isStandalone =
@@ -1117,10 +1179,13 @@ function initApp() {
   renderProfileSection(appState, false);
 
   if (appState.profileSaved) {
-    const initialIdea = selectRankedIdea(appState, appState.currentRecommendationId);
+    const savedCurrent = appState.currentRecommendationId
+      ? findIdeaById(appState.currentRecommendationId)
+      : null;
+    const initialIdea = savedCurrent || selectRankedIdea(appState, null);
     appState.currentRecommendationId = initialIdea ? initialIdea.id : null;
     saveState(appState);
-    renderRecommendation(appState, initialIdea, "ranked");
+    renderRecommendation(appState, initialIdea, savedCurrent ? "random" : "ranked");
   }
 
   renderHistory(appState);
@@ -1248,49 +1313,58 @@ dom.profileForm.addEventListener("submit", (event) => {
   saveState(appState);
 
   renderProfileSection(appState, false);
-  renderRecommendation(appState, pickedIdea, "ranked");
+  playRandomIdeaAnimation(pickedIdea, "ranked");
   showFeedback("บันทึกข้อมูลส่วนตัวและซิงก์ไอเดียให้ตรงกับสายงาน ทักษะ และเวลาของคุณเรียบร้อยแล้ว");
 });
 
 function buildIdeaCopyText(idea, profile) {
   const timeSummary = buildTimeSummary(idea, profile);
-  const stackText = [...new Set(idea.techStack || [])].join(", ");
+  const uniqueStack = [...new Set(idea.techStack || [])];
+  const stackText = uniqueStack.join(", ");
   const trackLabel =
     profile.track === "custom" && profile.customTrackText
       ? profile.customTrackText
       : TRACK_LABELS[profile.track] || "ทั่วไป";
   const levelLabel = LEVEL_LABELS[profile.level] || "ไม่ระบุ";
   const unitLabel = profile.timeUnit === "week" ? "ชั่วโมง/สัปดาห์" : "ชั่วโมง/วัน";
-  const personalNoteLine = profile.personalNote ? `- หมายเหตุส่วนตัว: ${profile.personalNote}\n` : "";
+  const personalNoteLine = profile.personalNote ? `- หมายเหตุเพิ่มเติมของผม: ${profile.personalNote}` : "";
+  const techGlossaryLines = uniqueStack.map((tag) => {
+    const entry = getGlossaryEntry(tag);
+    return `  - ${tag}: ${entry.what}`;
+  });
 
   return [
-    `คุณคือโค้ชพัฒนาทักษะการเขียนโค้ดของผม ช่วยแนะนำแนวทางค้นคว้า วางโครงสร้าง และเริ่มสร้างโปรเจกต์นี้ให้เหมาะกับพื้นฐานของผมครับ`,
+    `คุณคือวิศวกรซอฟต์แวร์อาวุโสและโค้ชสอนเขียนโค้ดส่วนตัวของผม โปรดช่วยวิเคราะห์ ออกแบบโครงสร้าง และแนะนำแนวทางค้นคว้าสำหรับโปรเจกต์ด้านล่างนี้ เพื่อให้ผมนำไปต่อยอดและลงมือสร้างได้จริง`,
     ``,
-    `## ข้อมูลพื้นฐานของผม`,
-    `- สายงาน / แนวทางที่ต้องการ: ${trackLabel}`,
-    `- ระดับประสบการณ์: ${levelLabel}`,
-    `- เวลาที่สะดวกฝึก: ${profile.timeAmount} ${unitLabel}`,
-    `- ทักษะที่มีหรืออยากฝึก: ${profile.skillsText || stackText}`,
-    `${personalNoteLine}`.trimEnd(),
+    `## 1. บริบทและข้อมูลส่วนตัวของผม`,
+    `- สายงาน / เป้าหมายหลัก: ${trackLabel}`,
+    `- ระดับประสบการณ์ปัจจุบัน: ${levelLabel}`,
+    `- เวลาที่สะดวกฝึกจริง: ${profile.timeAmount} ${unitLabel}`,
+    `- ทักษะที่มีอยู่หรือกำลังฝึก: ${profile.skillsText || stackText}`,
+    personalNoteLine,
     ``,
-    `## ข้อมูลโปรเจกต์ที่เลือกจาก NextCode`,
+    `## 2. รายละเอียดโปรเจกต์จาก NextCode`,
     `- ชื่อโปรเจกต์: ${idea.title}`,
     `- หมวดหมู่: ${CATEGORY_LABELS[idea.category] || idea.category}`,
-    `- คำอธิบาย: ${idea.description}`,
-    `- ปัญหาหรือประโยชน์ที่ได้: ${idea.problem}`,
+    `- ภาพรวมโปรเจกต์: ${idea.description}`,
+    `- ปัญหาที่แก้ / ประโยชน์ที่ได้จริง: ${idea.problem}`,
     `- เป้าหมายของโปรเจกต์: ${idea.goal}`,
-    `- ภาษาโปรแกรม ทักษะ และหัวข้อที่เกี่ยวข้อง: ${stackText}`,
-    `- เวลาโดยประมาณ: ${timeSummary.headline}`,
-    `- เกณฑ์ที่ถือว่าใช้งานได้จริง: ${idea.doneCriteria}`,
-    `- แนวทางต่อยอดหลังทำเสร็จ: ${idea.nextExtension}`,
+    `- ประมาณการเวลาและเหตุผล: ${timeSummary.headline} (${timeSummary.reason})`,
+    `- เกณฑ์ที่ถือว่าทำสำเร็จและใช้งานได้จริง: ${idea.doneCriteria}`,
+    `- แนวทางต่อยอดหลังทำรุ่นแรกเสร็จ: ${idea.nextExtension}`,
     ``,
-    `## สิ่งที่อยากให้คุณช่วย`,
-    `1. สรุปว่าผมต้องไปค้นคว้าหัวข้อไหนก่อน-หลัง และแนะนำคำค้นหาหรือเอกสารทางการ (Official Docs) ที่ควรอ่าน`,
-    `2. ช่วยวางโครงสร้างโฟลเดอร์และแบ่งงานเป็นช่วงสั้น ๆ ให้พอดีกับเวลา ${profile.timeAmount} ${unitLabel} ของผม`,
-    `3. อย่าส่งโค้ดทั้งโปรเจกต์มาพร้อมกัน ให้สอนทีละขั้นเพื่อให้ผมฝึกคิดและลงมือเขียนโค้ดเอง`,
-    `4. บอกเฉพาะขั้นตอนแรกที่ผมต้องลงมือทำก่อน พร้อมวิธีตรวจสอบว่าขั้นแรกทำสำเร็จแล้ว`
+    `## 3. ชุดเทคโนโลยีและหัวข้อที่ต้องศึกษาในโปรเจกต์นี้ (${stackText})`,
+    ...techGlossaryLines,
+    ``,
+    `## 4. คำสั่งและแนวทางที่ต้องการให้โค้ชช่วย`,
+    `1. **แผนที่การค้นคว้า (Research Roadmap):** เรียงลำดับหัวข้อที่ผมควรไปศึกษาจากพื้นฐานไปจนถึงส่วนเชื่อมต่อกัน พร้อมแนะนำคำค้นหา (Search Keywords) และเอกสารทางการ (Official Docs) ที่น่าเชื่อถือ`,
+    `2. **สถาปัตยกรรมและโครงสร้างระบบ:** ช่วยร่างโครงสร้างโฟลเดอร์ (Folder Structure), การไหลของข้อมูล (Data Flow), และโครงสร้างข้อมูล/ตาราง/API หรือ State ที่เหมาะสมกับระดับ "${levelLabel}"`,
+    `3. **แผนแบ่งงานตามเวลาจริง:** แตกงานเป็นช่วงย่อย (Milestones) พร้อมเกณฑ์เช็กว่าแต่ละช่วงเสร็จเมื่อใด ให้พอดีกับเวลา ${profile.timeAmount} ${unitLabel} ของผม`,
+    `4. **จุดที่มักพลาด (Pitfalls & Edge Cases):** เตือนบั๊ก ความปลอดภัย หรือข้อควรระวังเชิงเทคนิคที่พบบ่อยในโปรเจกต์ลักษณะนี้`,
+    `5. **ไอเดียต่อยอดระดับถัดไป:** เสนอแนวทางพัฒนาต่ออีก 2–3 ระดับเพื่อยกระดับงานนี้ให้โดดเด่นใน Portfolio`,
+    `6. **วิธีเริ่มสอน:** อย่าส่งโค้ดทั้งโปรเจกต์มาให้คัดลอก ให้ตั้งคำถามเช็กความเข้าใจสั้น ๆ 2 ข้อ แล้วบอกเฉพาะ **ขั้นตอนแรกสุด** ที่ผมต้องลงมือทำก่อน พร้อมวิธีตรวจสอบผลด้วยตัวเอง`
   ]
-    .filter((line, index, arr) => !(line === "" && arr[index - 1] === ""))
+    .filter((line, index, arr) => !(line === "" && (index === 0 || arr[index - 1] === "")))
     .join("\n");
 }
 
@@ -1376,27 +1450,21 @@ dom.closeStartDialogBtn.addEventListener("click", () => {
 });
 
 dom.randomBtn.addEventListener("click", () => {
+  if (isShufflingIdea) {
+    return;
+  }
   const currentId = appState.currentRecommendationId;
   const randomIdea = selectRandomUniqueIdea(appState, currentId);
   appState.currentRecommendationId = randomIdea ? randomIdea.id : null;
   saveState(appState);
-  renderRecommendation(appState, randomIdea, "random");
   hideFeedback();
-});
-
-dom.nextBtn.addEventListener("click", () => {
-  const currentId = appState.currentRecommendationId;
-  if (currentId) {
-    appState.skippedIds.push(currentId);
-  }
-  const nextIdea = selectRankedIdea(appState, currentId);
-  appState.currentRecommendationId = nextIdea ? nextIdea.id : null;
-  saveState(appState);
-  renderRecommendation(appState, nextIdea, "ranked");
-  hideFeedback();
+  playRandomIdeaAnimation(randomIdea, "random");
 });
 
 dom.saveBtn.addEventListener("click", () => {
+  if (isShufflingIdea) {
+    return;
+  }
   const currentId = appState.currentRecommendationId;
   if (!currentId) {
     return;
@@ -1407,9 +1475,10 @@ dom.saveBtn.addEventListener("click", () => {
   const nextIdea = selectRandomUniqueIdea(appState, currentId);
   appState.currentRecommendationId = nextIdea ? nextIdea.id : null;
   saveState(appState);
-  renderRecommendation(appState, nextIdea, "random");
   renderHistory(appState);
-  showFeedback("บันทึกไว้ใน 'สนใจ / ทำภายหลัง' แล้ว และสุ่มโปรเจกต์ใหม่ที่ตรงโปรไฟล์ให้แทน");
+  playRandomIdeaAnimation(nextIdea, "random").then(() => {
+    showFeedback("บันทึกไว้ใน 'สนใจ / ทำภายหลัง' แล้ว และสุ่มโปรเจกต์ใหม่ที่ตรงโปรไฟล์ให้แทน");
+  });
 });
 
 dom.clearHistoryBtn.addEventListener("click", () => {
