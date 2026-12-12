@@ -324,8 +324,16 @@ const dom = {
   techDialogTitle: document.getElementById("tech-dialog-title"),
   techDialogWhat: document.getElementById("tech-dialog-what"),
   techDialogUsage: document.getElementById("tech-dialog-usage"),
-  closeTechDialogBtn: document.getElementById("close-tech-dialog-btn")
+  closeTechDialogBtn: document.getElementById("close-tech-dialog-btn"),
+  confirmRandomDialog: document.getElementById("confirm-random-dialog"),
+  randomDialogCurrentTitle: document.getElementById("random-dialog-current-title"),
+  cancelRandomBtn: document.getElementById("cancel-random-btn"),
+  saveAndRandomBtn: document.getElementById("save-and-random-btn"),
+  confirmRandomBtn: document.getElementById("confirm-random-btn")
 };
+
+const IS_LOCAL_TEST_PREVIEW =
+  window.location.hostname === "localhost" && window.location.port === "8090";
 
 function createInitialState() {
   return {
@@ -342,6 +350,10 @@ function createInitialState() {
 }
 
 function loadState() {
+  if (IS_LOCAL_TEST_PREVIEW) {
+    localStorage.removeItem(STORAGE_KEY);
+    return createInitialState();
+  }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
@@ -1176,6 +1188,13 @@ function initApp() {
     dom.installAppBtn.hidden = true;
   }
 
+  if (IS_LOCAL_TEST_PREVIEW) {
+    const noticeEl = document.querySelector(".storage-notice");
+    if (noticeEl) {
+      noticeEl.textContent = "โหมดทดสอบ localhost:8090 — รีเฟรชจะจำลองการเข้าใช้ครั้งแรกเสมอ (เว็บจริงบันทึกข้อมูลปกติ)";
+    }
+  }
+
   renderProfileSection(appState, false);
 
   if (appState.profileSaved) {
@@ -1449,16 +1468,57 @@ dom.closeStartDialogBtn.addEventListener("click", () => {
   showFeedback("บันทึกเข้า 'เริ่มทำ / กำลังทำอยู่' ในแท็บโปรเจกต์ของฉันแล้ว");
 });
 
-dom.randomBtn.addEventListener("click", () => {
+function executeRandomShuffle(saveCurrentFirst = false) {
   if (isShufflingIdea) {
     return;
   }
   const currentId = appState.currentRecommendationId;
+  if (saveCurrentFirst && currentId && !appState.savedIds.includes(currentId)) {
+    appState.savedIds.push(currentId);
+    renderHistory(appState);
+  }
   const randomIdea = selectRandomUniqueIdea(appState, currentId);
   appState.currentRecommendationId = randomIdea ? randomIdea.id : null;
   saveState(appState);
   hideFeedback();
-  playRandomIdeaAnimation(randomIdea, "random");
+  playRandomIdeaAnimation(randomIdea, "random").then(() => {
+    if (saveCurrentFirst) {
+      showFeedback("บันทึกโปรเจกต์เดิมไว้ใน 'สนใจ / ทำภายหลัง' และสุ่มโปรเจกต์ใหม่ให้แล้ว");
+    }
+  });
+}
+
+dom.randomBtn.addEventListener("click", () => {
+  if (isShufflingIdea) {
+    return;
+  }
+  const currentIdea = findIdeaById(appState.currentRecommendationId);
+  dom.randomDialogCurrentTitle.textContent = currentIdea ? currentIdea.title : "";
+  if (dom.confirmRandomDialog && typeof dom.confirmRandomDialog.showModal === "function") {
+    dom.confirmRandomDialog.showModal();
+    return;
+  }
+  executeRandomShuffle(false);
+});
+
+dom.cancelRandomBtn.addEventListener("click", () => {
+  if (dom.confirmRandomDialog) {
+    dom.confirmRandomDialog.close();
+  }
+});
+
+dom.saveAndRandomBtn.addEventListener("click", () => {
+  if (dom.confirmRandomDialog) {
+    dom.confirmRandomDialog.close();
+  }
+  executeRandomShuffle(true);
+});
+
+dom.confirmRandomBtn.addEventListener("click", () => {
+  if (dom.confirmRandomDialog) {
+    dom.confirmRandomDialog.close();
+  }
+  executeRandomShuffle(false);
 });
 
 dom.saveBtn.addEventListener("click", () => {

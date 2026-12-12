@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body>
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
@@ -333,6 +333,17 @@
     </div>
   </dialog>
 
+  <dialog id="confirm-random-dialog" class="confirm-dialog" aria-labelledby="random-dialog-title">
+    <h2 id="random-dialog-title">ยืนยันการสุ่มโปรเจกต์ใหม่?</h2>
+    <p id="random-dialog-current-title" class="started-project-highlight"></p>
+    <p>หากสุ่มโปรเจกต์ใหม่ ไอเดียที่แสดงอยู่ตอนนี้จะถูกเปลี่ยนออก หากเกรงว่ากดผิดปุ่มหรืออยากกลับมาทำภายหลัง แนะนำให้กดบันทึกไว้ก่อน</p>
+    <div class="dialog-actions">
+      <button id="cancel-random-btn" type="button" class="btn btn-secondary">ยกเลิก</button>
+      <button id="save-and-random-btn" type="button" class="btn btn-bookmark">บันทึกไว้ก่อนแล้วสุ่ม</button>
+      <button id="confirm-random-btn" type="button" class="btn btn-shuffle">ยืนยันสุ่มใหม่</button>
+    </div>
+  </dialog>
+
   <dialog id="confirm-clear-dialog" class="confirm-dialog" aria-labelledby="dialog-title">
     <h2 id="dialog-title">ยืนยันการล้างประวัติทั้งหมด</h2>
     <p>การดำเนินการนี้จะลบโปรเจกต์ที่เริ่มทำ รายการที่บันทึกไว้ และประวัติการสุ่มทั้งหมดออกจากเบราว์เซอร์ (ข้อมูลส่วนตัวที่ตั้งไว้จะถูกรีเซ็ตด้วย)</p>
@@ -342,7 +353,7 @@
     </div>
   </dialog>
 
-  <script src="ideas.js?v=11"></script>
-  <script src="script.js?v=11"></script>
+  <script src="ideas.js?v=12"></script>
+  <script src="script.js?v=12"></script>
 </body>
 </html>
