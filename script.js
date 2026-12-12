@@ -716,15 +716,63 @@ function openTechExplainer(tagName) {
   }
 }
 
-function renderClickableTechStack(container, rawItems, isLanguage = false) {
+function splitCommaList(rawText) {
+  return (rawText || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+}
+
+function mergeWithUserPriority(userItems, ideaItems) {
+  const seenLower = new Set();
+  const merged = [];
+
+  userItems.forEach((itemLabel) => {
+    const key = itemLabel.toLowerCase();
+    if (!seenLower.has(key)) {
+      seenLower.add(key);
+      merged.push(itemLabel);
+    }
+  });
+
+  ideaItems.forEach((itemLabel) => {
+    const key = itemLabel.toLowerCase();
+    if (!seenLower.has(key)) {
+      seenLower.add(key);
+      merged.push(itemLabel);
+    }
+  });
+
+  return merged;
+}
+
+function getAdaptedIdeaStack(idea, profile) {
+  const userLanguages = splitCommaList(profile.languagesText);
+  const userSkills = splitCommaList(profile.skillsText);
+  const userLangSet = new Set(userLanguages.map((itemLabel) => itemLabel.toLowerCase()));
+  const userSkillSet = new Set(userSkills.map((itemLabel) => itemLabel.toLowerCase()));
+
+  return {
+    languages: mergeWithUserPriority(userLanguages, idea.languages || []),
+    skills: mergeWithUserPriority(userSkills, idea.skills || []),
+    userLangSet,
+    userSkillSet
+  };
+}
+
+function renderClickableTechStack(container, rawItems, isLanguage = false, userTagSet = new Set()) {
   container.textContent = "";
   const uniqueTags = [...new Set(rawItems)];
   uniqueTags.forEach((tagLabel) => {
+    const isFromUser = userTagSet.has(tagLabel.toLowerCase());
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = isLanguage ? "tag-btn lang-tag-btn" : "tag-btn";
-    btn.textContent = tagLabel;
-    btn.title = `คลิกเพื่อดูคำอธิบาย ${tagLabel}`;
+    const baseClass = isLanguage ? "tag-btn lang-tag-btn" : "tag-btn";
+    btn.className = isFromUser ? `${baseClass} is-user-tag` : baseClass;
+    btn.textContent = isFromUser ? `★ ${tagLabel}` : tagLabel;
+    btn.title = isFromUser
+      ? `${tagLabel} (ที่คุณเลือก — กดดูคำอธิบาย)`
+      : `คลิกเพื่อดูคำอธิบาย ${tagLabel}`;
     btn.addEventListener("click", () => openTechExplainer(tagLabel));
     container.appendChild(btn);
   });
@@ -901,14 +949,15 @@ function renderRecommendation(state, idea, reasonMode = "random") {
   }
 
   const timeSummary = buildTimeSummary(idea, state.profile);
+  const adapted = getAdaptedIdeaStack(idea, state.profile);
   dom.ideaTitle.textContent = idea.title;
   dom.ideaCategory.textContent = CATEGORY_LABELS[idea.category] || idea.category;
   dom.ideaDescription.textContent = idea.description;
   dom.ideaReason.textContent = buildReasonText(idea, state, reasonMode);
   dom.ideaTime.textContent = timeSummary.headline;
   dom.ideaTimeReason.textContent = timeSummary.reason;
-  renderClickableTechStack(dom.ideaLanguages, idea.languages || [], true);
-  renderClickableTechStack(dom.ideaSkills, idea.skills || [], false);
+  renderClickableTechStack(dom.ideaLanguages, adapted.languages, true, adapted.userLangSet);
+  renderClickableTechStack(dom.ideaSkills, adapted.skills, false, adapted.userSkillSet);
   dom.ideaProblem.textContent = idea.problem;
   dom.ideaGoal.textContent = idea.goal;
   dom.ideaDoneCriteria.textContent = idea.doneCriteria;
@@ -1509,11 +1558,10 @@ dom.profileForm.addEventListener("submit", (event) => {
 });
 
 function buildEnglishCopyPrompt(idea, profile) {
-  const uniqueLanguages = [...new Set(idea.languages || [])];
-  const uniqueSkills = [...new Set(idea.skills || [])];
-  const allStack = [...new Set([...uniqueLanguages, ...uniqueSkills])];
-  const langText = uniqueLanguages.join(", ");
-  const skillText = uniqueSkills.join(", ");
+  const adapted = getAdaptedIdeaStack(idea, profile);
+  const allStack = [...new Set([...adapted.languages, ...adapted.skills])];
+  const langText = adapted.languages.join(", ");
+  const skillText = adapted.skills.join(", ");
   const trackLabel =
     profile.track === "custom" && profile.customTrackText
       ? profile.customTrackText
@@ -1566,11 +1614,10 @@ function buildIdeaCopyText(idea, profile, lang = "th") {
     return buildEnglishCopyPrompt(idea, profile);
   }
   const timeSummary = buildTimeSummary(idea, profile);
-  const uniqueLanguages = [...new Set(idea.languages || [])];
-  const uniqueSkills = [...new Set(idea.skills || [])];
-  const allStack = [...new Set([...uniqueLanguages, ...uniqueSkills])];
-  const langText = uniqueLanguages.join(", ");
-  const skillText = uniqueSkills.join(", ");
+  const adapted = getAdaptedIdeaStack(idea, profile);
+  const allStack = [...new Set([...adapted.languages, ...adapted.skills])];
+  const langText = adapted.languages.join(", ");
+  const skillText = adapted.skills.join(", ");
   const trackLabel =
     profile.track === "custom" && profile.customTrackText
       ? profile.customTrackText

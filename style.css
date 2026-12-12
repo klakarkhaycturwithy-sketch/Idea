@@ -470,6 +470,17 @@ body {
   transform: translateY(-1px);
 }
 
+.tag-btn.is-user-tag {
+  border-color: hsla(42, 92%, 60%, 0.65);
+  box-shadow: inset 0 0 0 1px hsla(42, 92%, 60%, 0.2);
+}
+
+.tag-legend {
+  font-size: 0.78rem;
+  color: hsl(42, 92%, 72%);
+  margin-top: 6px;
+}
+
 .detail-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
