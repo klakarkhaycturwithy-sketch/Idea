@@ -30,20 +30,20 @@ const TRACK_LABELS = {
   uiux: "UI/UX Design & Interactive Systems"
 };
 
-const TRACK_RECOMMENDED_SKILLS = {
-  general: ["HTML", "CSS", "JavaScript", "Python", "Git"],
-  frontend: ["HTML", "CSS", "JavaScript", "React", "Git"],
-  backend: ["Node.js", "Python", "MySQL", "Git"],
-  fullstack: ["HTML", "CSS", "React", "Node.js", "MySQL", "Git"],
-  mobile: ["React Native", "TypeScript", "JavaScript", "HTML", "CSS", "Git"],
-  python: ["Python", "Git"],
-  data: ["Python", "MySQL", "Git"],
-  ai: ["Python", "JavaScript", "NLP", "Machine Learning"],
-  gamedev: ["JavaScript", "C#", "Luau", "Godot Engine", "Git"],
-  cybersecurity: ["Python", "Node.js", "JWT", "Git"],
-  devops: ["Docker", "Nginx", "Python", "Node.js", "Git"],
-  qa: ["Python", "Playwright", "TypeScript", "Git"],
-  uiux: ["HTML", "CSS", "JavaScript", "React", "Git"]
+const TRACK_RECOMMENDED_PROFILE = {
+  general: { languages: ["JavaScript", "Python"], skills: ["HTML", "CSS", "Git"] },
+  frontend: { languages: ["JavaScript", "TypeScript"], skills: ["HTML", "CSS", "React", "Git"] },
+  backend: { languages: ["JavaScript", "Python", "SQL"], skills: ["Node.js", "REST API", "MySQL", "Git"] },
+  fullstack: { languages: ["JavaScript", "TypeScript", "SQL"], skills: ["HTML", "CSS", "React", "Node.js", "MySQL", "Git"] },
+  mobile: { languages: ["TypeScript", "Kotlin", "Swift"], skills: ["React Native", "Git"] },
+  python: { languages: ["Python"], skills: ["Git"] },
+  data: { languages: ["Python", "SQL"], skills: ["MySQL", "Git"] },
+  ai: { languages: ["Python", "JavaScript"], skills: ["NLP", "Machine Learning"] },
+  gamedev: { languages: ["JavaScript", "C#", "Luau"], skills: ["Godot Engine", "Unity", "Game Loop", "Git"] },
+  cybersecurity: { languages: ["Python", "JavaScript"], skills: ["Node.js", "REST API", "Git"] },
+  devops: { languages: ["Python", "Go / Rust"], skills: ["Docker", "Nginx", "Git"] },
+  qa: { languages: ["Python", "TypeScript"], skills: ["Playwright", "REST API", "Git"] },
+  uiux: { languages: ["JavaScript", "TypeScript"], skills: ["HTML", "CSS", "React", "Git"] }
 };
 
 const START_ENCOURAGEMENTS = [
@@ -67,56 +67,52 @@ const TECH_GLOSSARY = {
     usage: "ใช้สลับธีมสีหรือปรับชุดสีของทั้งระบบได้ทันทีโดยไม่ต้องตามแก้ทีละไฟล์"
   },
   "JavaScript": {
-    what: "ภาษาโปรแกรมหลักที่ทำงานบนเบราว์เซอร์ (และหลังบ้านด้วย Node.js) เพื่อสร้างการทำงานแบบโต้ตอบ",
-    usage: "ใช้จัดการ Event การคลิก คำนวณข้อมูล ดึง/ส่ง API และอัปเดตหน้าเว็บแบบเรียลไทม์"
+    what: "เว็บที่โต้ตอบได้ และแอปฝั่งเซิร์ฟเวอร์",
+    usage: "ใช้สร้างการทำงานบนเบราว์เซอร์ (คลิก ฟอร์ม API) และเขียนระบบหลังบ้านผ่าน Node.js"
   },
   "TypeScript": {
-    what: "JavaScript ที่เพิ่มระบบกำหนดชนิดข้อมูล (Type Safety) เพื่อช่วยจับข้อผิดพลาดก่อนรันจริง",
-    usage: "ใช้กำหนดโครงสร้าง Object, API Response และ Props ของ Component ให้โค้ดใหญ่ดูแลง่ายขึ้น"
-  },
-  "React": {
-    what: "ไลบรารีสร้างส่วนติดต่อผู้ใช้ (UI) แบบแยกเป็น Component ที่นำกลับมาใช้ซ้ำได้",
-    usage: "ใช้จัดการ State ของหน้าจอและการเรนเดอร์ UI ที่เปลี่ยนแปลงบ่อยให้เป็นระเบียบ"
-  },
-  "Vue": {
-    what: "เฟรมเวิร์กสร้าง UI หน้าบ้านที่เน้นความอ่านง่าย แยกส่วน Template, Script และ Style ชัดเจน",
-    usage: "ใช้สร้างหน้าเว็บเชิงโต้ตอบ ฟอร์ม และระบบจัดการสถานะหน้าจอ"
-  },
-  "Node.js": {
-    what: "สภาพแวดล้อมรัน JavaScript ฝั่งเซิร์ฟเวอร์ (Backend) นอกเบราว์เซอร์",
-    usage: "ใช้สร้าง REST API เชื่อมต่อฐานข้อมูล ตรวจสอบสิทธิ์ผู้ใช้ และประมวลผลคำขอฝั่งหลังบ้าน"
+    what: "พัฒนาเว็บด้วย JavaScript โดยเพิ่มการตรวจชนิดข้อมูล",
+    usage: "ใช้กำหนดโครงสร้าง Object, API Response และ Props ของ Component เพื่อลดบั๊กก่อนรันจริง"
   },
   "Python": {
-    what: "ภาษาโปรแกรมที่อ่านง่ายและทรงพลัง นิยมทั้งงาน Automation, Backend, Data และ AI",
-    usage: "ใช้เขียนสคริปต์จัดการไฟล์ ประมวลผลข้อมูล CSV/JSON สร้างโมเดล หรือทำ API หลังบ้าน"
+    what: "โปรแกรมทั่วไป, งานอัตโนมัติ, ข้อมูล และ AI",
+    usage: "ใช้เขียนสคริปต์จัดการไฟล์ วิเคราะห์ข้อมูล CSV/SQL สร้าง Backend API หรือทำโมเดล AI"
   },
-  "Go": {
-    what: "ภาษาโปรแกรมประสิทธิภาพสูงจาก Google ที่เด่นเรื่องความเร็วและการทำงานพร้อมกัน (Concurrency)",
-    usage: "ใช้สร้าง Backend API ความเร็วสูง ระบบคิวงาน และเซอร์วิสที่รองรับผู้ใช้จำนวนมาก"
+  "Go / Rust": {
+    what: "เซิร์ฟเวอร์ เครื่องมือ และระบบประสิทธิภาพสูง",
+    usage: "ใช้สร้าง API ความเร็วสูง ระบบคิวงาน การทำงานพร้อมกัน (Concurrency) และเครื่องมือระบบ"
   },
   "C#": {
-    what: "ภาษาโปรแกรมแบบ OOP ที่ใช้สร้างทั้งแอปองค์กร Backend (.NET) และเกมบนเอนจิน Unity",
-    usage: "ใช้เขียนตรรกะเกมใน Unity หรือสร้างระบบหลังบ้านที่ต้องการความแข็งแกร่งด้าน Type"
+    what: "เกมด้วย Unity, แอป Windows และระบบองค์กร",
+    usage: "ใช้เขียนสคริปต์ตรรกะเกมใน Unity (MonoBehaviour/ScriptableObject) หรือทำ Backend ด้วย .NET"
   },
-  "C++": {
-    what: "ภาษาระดับล่างที่ควบคุมหน่วยความจำได้ละเอียดและทำงานเร็วมาก",
-    usage: "ใช้สร้างระบบที่ต้องการความเร็วสูงมาก เช่น Storage Engine หรือแกนประมวลผลเกม"
+  "C / C++": {
+    what: "ระบบปฏิบัติการ เกม และโปรแกรมที่ต้องการความเร็ว",
+    usage: "ใช้สร้างเครื่องมือประมวลผลไฟล์ขนาดใหญ่ เอนจินเกม หรือระบบที่ต้องคุมหน่วยความจำละเอียด"
   },
   "Java": {
-    what: "ภาษาโปรแกรมระดับองค์กรที่มีระบบ Type และนิเวศการทำงานข้ามแพลตฟอร์มที่เสถียร",
-    usage: "ใช้สร้าง Backend Service โครงสร้างข้อมูล และการทดสอบระบบขนาดใหญ่"
+    what: "แอป Android และระบบขนาดใหญ่",
+    usage: "ใช้สร้างระบบองค์กร Backend Service โครงสร้าง OOP มาตรฐาน และทดสอบด้วย JUnit"
+  },
+  "Kotlin": {
+    what: "แอป Android",
+    usage: "ใช้พัฒนาแอปมือถือ Android ยุคใหม่ร่วมกับ Android Studio, Jetpack และ Room Database"
+  },
+  "Swift": {
+    what: "แอป iPhone และ Mac",
+    usage: "ใช้พัฒนาแอปบนระบบนิเวศ Apple (iOS/macOS) ร่วมกับ SwiftUI และ Xcode"
   },
   "PHP": {
-    what: "ภาษาฝั่งเซิร์ฟเวอร์ที่นิยมใช้สร้างเว็บแอปและเชื่อมต่อฐานข้อมูลอย่างรวดเร็ว",
-    usage: "ใช้รับส่งฟอร์ม จัดการ Session และเชื่อมต่อ MySQL บนเว็บ"
+    what: "เว็บไซต์และระบบหลังบ้าน",
+    usage: "ใช้รับส่งฟอร์ม จัดการ Session และเชื่อมต่อฐานข้อมูล MySQL บนฝั่งเซิร์ฟเวอร์"
   },
-  "MySQL": {
-    what: "ระบบจัดการฐานข้อมูลเชิงสัมพันธ์ (Relational Database) ที่เก็บข้อมูลเป็นตารางเชื่อมโยงกัน",
-    usage: "ใช้จัดเก็บข้อมูลถาวรฝั่งหลังบ้าน เช่น บัญชีผู้ใช้ สต็อกสินค้า และคิวงานด้วยภาษา SQL"
+  "Luau": {
+    what: "เขียนสคริปต์เกมใน Roblox Studio",
+    usage: "ใช้เขียนระบบด่าน การชน การสื่อสาร Client–Server (RemoteEvent) และเกมลูปใน Roblox"
   },
   "SQL": {
-    what: "ภาษาที่ใช้สื่อสารกับฐานข้อมูลเชิงสัมพันธ์ (SELECT, INSERT, UPDATE, JOIN, GROUP BY)",
-    usage: "ใช้ดึง กรอง รวมยอด และจัดการความถูกต้องของข้อมูลใน MySQL, PostgreSQL หรือ SQLite"
+    what: "ค้นหาและจัดการข้อมูลในฐานข้อมูล",
+    usage: "ใช้สร้างตาราง เพิ่ม/แก้ไขข้อมูล ดึงและสรุปผลข้อมูลใน MySQL, PostgreSQL หรือ SQLite"
   },
   "SQLite": {
     what: "ฐานข้อมูล SQL ขนาดเล็กที่เก็บทั้งฐานข้อมูลไว้ในไฟล์เดียวโดยไม่ต้องตั้งเซิร์ฟเวอร์แยก",
@@ -167,8 +163,24 @@ const TECH_GLOSSARY = {
     usage: "ใช้สร้างเกม 2D กราฟิกเคลื่อนไหว และเครื่องมือจำลองภาพอัลกอริทึม AI"
   },
   "Luau": {
-    what: "ภาษาสคริปต์ของ Roblox Studio (ต่อยอดจาก Lua พร้อมระบบ Type เพิ่มเติม)",
+    what: "เขียนสคริปต์เกมใน Roblox Studio",
     usage: "ใช้เขียนระบบเกม การชน เหตุการณ์ผู้เล่น UI และสื่อสารระหว่าง Client กับ Server ใน Roblox"
+  },
+  "React": {
+    what: "ไลบรารีสร้างส่วนติดต่อผู้ใช้ (UI) แบบแยกเป็น Component ที่นำกลับมาใช้ซ้ำได้",
+    usage: "ใช้จัดการ State ของหน้าจอและการเรนเดอร์ UI ที่เปลี่ยนแปลงบ่อยให้เป็นระเบียบ"
+  },
+  "Vue": {
+    what: "เฟรมเวิร์กสร้าง UI หน้าบ้านที่เน้นความอ่านง่าย แยกส่วน Template, Script และ Style ชัดเจน",
+    usage: "ใช้สร้างหน้าเว็บเชิงโต้ตอบ ฟอร์ม และระบบจัดการสถานะหน้าจอ"
+  },
+  "Node.js": {
+    what: "สภาพแวดล้อมรัน JavaScript ฝั่งเซิร์ฟเวอร์ (Backend) นอกเบราว์เซอร์",
+    usage: "ใช้สร้าง REST API เชื่อมต่อฐานข้อมูล ตรวจสอบสิทธิ์ผู้ใช้ และประมวลผลคำขอฝั่งหลังบ้าน"
+  },
+  "MySQL": {
+    what: "ระบบจัดการฐานข้อมูลเชิงสัมพันธ์ (Relational Database) ที่เก็บข้อมูลเป็นตารางเชื่อมโยงกัน",
+    usage: "ใช้จัดเก็บข้อมูลถาวรฝั่งหลังบ้าน เช่น บัญชีผู้ใช้ สต็อกสินค้า และคิวงานด้วยภาษา SQL"
   },
   "Roblox Studio": {
     what: "เครื่องมือและเอนจินพัฒนาเกมฟรีของแพลตฟอร์ม Roblox",
@@ -254,10 +266,12 @@ const DEFAULT_PROFILE = {
   track: "",
   customTrackText: "",
   level: "",
+  languagesText: "",
   skillsText: "",
   personalNote: ""
 };
 
+let pickedLanguagePills = [];
 let pickedSkillPills = [];
 
 const ALL_IDEAS = Array.isArray(window.NEXTCODE_IDEAS) ? window.NEXTCODE_IDEAS : [];
@@ -281,6 +295,9 @@ const dom = {
   profileTrack: document.getElementById("profile-track"),
   customTrackField: document.getElementById("custom-track-field"),
   profileCustomTrack: document.getElementById("profile-custom-track"),
+  languagePicker: document.getElementById("language-picker"),
+  selectedLanguagesList: document.getElementById("selected-languages-list"),
+  profileLanguages: document.getElementById("profile-languages"),
   skillPicker: document.getElementById("skill-picker"),
   skillAutoHint: document.getElementById("skill-auto-hint"),
   selectedSkillsList: document.getElementById("selected-skills-list"),
@@ -295,7 +312,8 @@ const dom = {
   ideaReason: document.getElementById("idea-reason"),
   ideaTime: document.getElementById("idea-time"),
   ideaTimeReason: document.getElementById("idea-time-reason"),
-  ideaTechStack: document.getElementById("idea-tech-stack"),
+  ideaLanguages: document.getElementById("idea-languages"),
+  ideaSkills: document.getElementById("idea-skills"),
   ideaProblem: document.getElementById("idea-problem"),
   ideaGoal: document.getElementById("idea-goal"),
   ideaDoneCriteria: document.getElementById("idea-done-criteria"),
@@ -402,7 +420,8 @@ function getTechSearchText(idea) {
     idea.title,
     idea.description,
     idea.goal,
-    ...(idea.techStack || []),
+    ...(idea.languages || []),
+    ...(idea.skills || []),
     ...(idea.tracks || [])
   ]
     .join(" ")
@@ -439,7 +458,7 @@ function scoreIdea(idea, state) {
   }
 
   const userTokens = parseTokens(
-    `${state.profile.skillsText} ${state.profile.customTrackText} ${state.profile.personalNote}`
+    `${state.profile.languagesText} ${state.profile.skillsText} ${state.profile.customTrackText} ${state.profile.personalNote}`
   );
   const skillMatches = countSkillMatches(idea, userTokens);
   score += Math.min(35, skillMatches * 10);
@@ -464,7 +483,7 @@ function getStrictProfilePool(pool, state) {
   const track = state.profile.track || "general";
   const userLevel = Number(state.profile.level) || 1;
   const userTokens = parseTokens(
-    `${state.profile.skillsText} ${state.profile.customTrackText} ${state.profile.personalNote}`
+    `${state.profile.languagesText} ${state.profile.skillsText} ${state.profile.customTrackText} ${state.profile.personalNote}`
   );
 
   let candidatePool = pool;
@@ -575,8 +594,9 @@ function buildReasonText(idea, state, reasonMode = "random") {
       ? state.profile.customTrackText
       : TRACK_LABELS[state.profile.track] || "สายงานที่เลือก";
 
-  const userTokens = parseTokens(state.profile.skillsText);
-  const matchedTags = (idea.techStack || []).filter((tag) =>
+  const userTokens = parseTokens(`${state.profile.languagesText} ${state.profile.skillsText}`);
+  const allTags = [...new Set([...(idea.languages || []), ...(idea.skills || [])])];
+  const matchedTags = allTags.filter((tag) =>
     userTokens.some((tok) => tag.toLowerCase().includes(tok))
   );
   const matchedSummary =
@@ -615,13 +635,13 @@ function openTechExplainer(tagName) {
   }
 }
 
-function renderClickableTechStack(container, rawItems) {
+function renderClickableTechStack(container, rawItems, isLanguage = false) {
   container.textContent = "";
   const uniqueTags = [...new Set(rawItems)];
   uniqueTags.forEach((tagLabel) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "tag-btn";
+    btn.className = isLanguage ? "tag-btn lang-tag-btn" : "tag-btn";
     btn.textContent = tagLabel;
     btn.title = `คลิกเพื่อดูคำอธิบาย ${tagLabel}`;
     btn.addEventListener("click", () => openTechExplainer(tagLabel));
@@ -649,38 +669,57 @@ function switchTab(target) {
   dom.panelHistory.hidden = showDiscover;
 }
 
-function renderSelectedSkillPills() {
-  dom.selectedSkillsList.textContent = "";
-  if (pickedSkillPills.length === 0) {
-    dom.selectedSkillsList.hidden = true;
+function renderPillList(container, items, isLanguage, onRemove) {
+  container.textContent = "";
+  if (items.length === 0) {
+    container.hidden = true;
     return;
   }
-  dom.selectedSkillsList.hidden = false;
-  pickedSkillPills.forEach((skillLabel) => {
+  container.hidden = false;
+  items.forEach((label) => {
     const chip = document.createElement("span");
-    chip.className = "selected-skill-pill";
+    chip.className = isLanguage ? "selected-skill-pill selected-lang-pill" : "selected-skill-pill";
     const text = document.createElement("span");
-    text.textContent = skillLabel;
+    text.textContent = label;
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";
     removeBtn.className = "selected-skill-remove";
-    removeBtn.setAttribute("aria-label", `ลบ ${skillLabel}`);
+    removeBtn.setAttribute("aria-label", `ลบ ${label}`);
     removeBtn.textContent = "×";
-    removeBtn.addEventListener("click", () => {
-      pickedSkillPills = pickedSkillPills.filter((itemLabel) => itemLabel !== skillLabel);
-      renderSelectedSkillPills();
-    });
+    removeBtn.addEventListener("click", () => onRemove(label));
     chip.append(text, removeBtn);
-    dom.selectedSkillsList.appendChild(chip);
+    container.appendChild(chip);
   });
 }
 
-function getCombinedSkillsText() {
-  const customParts = dom.profileSkills.value
+function renderSelectedLanguagePills() {
+  renderPillList(dom.selectedLanguagesList, pickedLanguagePills, true, (target) => {
+    pickedLanguagePills = pickedLanguagePills.filter((itemLabel) => itemLabel !== target);
+    renderSelectedLanguagePills();
+  });
+}
+
+function renderSelectedSkillPills() {
+  renderPillList(dom.selectedSkillsList, pickedSkillPills, false, (target) => {
+    pickedSkillPills = pickedSkillPills.filter((itemLabel) => itemLabel !== target);
+    renderSelectedSkillPills();
+  });
+}
+
+function getCombinedListText(pills, inputEl) {
+  const customParts = inputEl.value
     .split(",")
     .map((part) => part.trim())
     .filter((part) => part.length > 0);
-  return [...new Set([...pickedSkillPills, ...customParts])].join(", ");
+  return [...new Set([...pills, ...customParts])].join(", ");
+}
+
+function getCombinedLanguagesText() {
+  return getCombinedListText(pickedLanguagePills, dom.profileLanguages);
+}
+
+function getCombinedSkillsText() {
+  return getCombinedListText(pickedSkillPills, dom.profileSkills);
 }
 
 function showProfileError(message) {
@@ -706,6 +745,20 @@ function renderProfileSection(state, forceOpen = false) {
   dom.profileCustomTrack.value = state.profile.customTrackText || "";
   dom.profilePersonalNote.value = state.profile.personalNote || "";
 
+  const langPickerOptions = new Set(
+    Array.from(dom.languagePicker.options)
+      .map((opt) => opt.value)
+      .filter(Boolean)
+  );
+  const allSavedLanguages = (state.profile.languagesText || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  pickedLanguagePills = allSavedLanguages.filter((lang) => langPickerOptions.has(lang));
+  dom.profileLanguages.value = allSavedLanguages
+    .filter((lang) => !langPickerOptions.has(lang))
+    .join(", ");
+
   const pickerOptions = new Set(
     Array.from(dom.skillPicker.options)
       .map((opt) => opt.value)
@@ -717,9 +770,11 @@ function renderProfileSection(state, forceOpen = false) {
     .filter(Boolean);
 
   pickedSkillPills = allSavedSkills.filter((skill) => pickerOptions.has(skill));
-  const extraCustom = allSavedSkills.filter((skill) => !pickerOptions.has(skill));
-  dom.profileSkills.value = extraCustom.join(", ");
+  dom.profileSkills.value = allSavedSkills
+    .filter((skill) => !pickerOptions.has(skill))
+    .join(", ");
 
+  renderSelectedLanguagePills();
   renderSelectedSkillPills();
   updateCustomTrackVisibility();
   hideProfileError();
@@ -739,10 +794,11 @@ function renderProfileSection(state, forceOpen = false) {
       ? state.profile.customTrackText
       : TRACK_LABELS[state.profile.track] || "ทั่วไป";
   const levelText = LEVEL_LABELS[state.profile.level] || "Beginner";
+  const langText = state.profile.languagesText || "ยังไม่ระบุ";
   const skillText = state.profile.skillsText || "ยังไม่ระบุ";
 
   dom.profileSummaryLine.textContent =
-    `สายงาน: ${trackText} · เวลา: ${state.profile.timeAmount} ${unitText} · ระดับ: ${levelText} · ทักษะ: ${skillText}`;
+    `สายงาน: ${trackText} · เวลา: ${state.profile.timeAmount} ${unitText} · ระดับ: ${levelText} · ภาษา: ${langText} · ทักษะ: ${skillText}`;
 
   dom.profileForm.hidden = !forceOpen;
   dom.profileSummaryLine.hidden = forceOpen;
@@ -770,7 +826,8 @@ function renderRecommendation(state, idea, reasonMode = "random") {
   dom.ideaReason.textContent = buildReasonText(idea, state, reasonMode);
   dom.ideaTime.textContent = timeSummary.headline;
   dom.ideaTimeReason.textContent = timeSummary.reason;
-  renderClickableTechStack(dom.ideaTechStack, idea.techStack || []);
+  renderClickableTechStack(dom.ideaLanguages, idea.languages || [], true);
+  renderClickableTechStack(dom.ideaSkills, idea.skills || [], false);
   dom.ideaProblem.textContent = idea.problem;
   dom.ideaGoal.textContent = idea.goal;
   dom.ideaDoneCriteria.textContent = idea.doneCriteria;
@@ -1130,7 +1187,7 @@ function playRandomIdeaAnimation(finalIdea, reasonMode = "random") {
 
   const previewPool = getStrictProfilePool(ALL_IDEAS, appState);
   const candidates = previewPool.length > 1 ? previewPool : ALL_IDEAS;
-  const stepDelays = [55, 65, 80, 95, 115, 140];
+  const stepDelays = [45, 55, 68, 82, 100, 125, 155, 190];
 
   isShufflingIdea = true;
   if (dom.randomBtn) {
@@ -1151,16 +1208,22 @@ function playRandomIdeaAnimation(finalIdea, reasonMode = "random") {
     function runFrame() {
       if (stepIndex < stepDelays.length) {
         const sample = candidates[Math.floor(Math.random() * candidates.length)];
-        if (sample) {
-          dom.ideaTitle.textContent = sample.title;
-          dom.ideaCategory.textContent = CATEGORY_LABELS[sample.category] || sample.category;
-        }
+        dom.ideaTitle.classList.add("is-rolling");
+        window.setTimeout(() => {
+          if (sample) {
+            dom.ideaTitle.textContent = sample.title;
+            dom.ideaCategory.textContent = CATEGORY_LABELS[sample.category] || sample.category;
+          }
+          dom.ideaTitle.classList.remove("is-rolling");
+        }, 28);
+
         const waitMs = stepDelays[stepIndex];
         stepIndex += 1;
         window.setTimeout(runFrame, waitMs);
         return;
       }
 
+      dom.ideaTitle.classList.remove("is-rolling");
       dom.ideaCardSection.classList.remove("is-shuffling");
       renderRecommendation(appState, finalIdea, reasonMode);
       void dom.ideaCardSection.offsetWidth;
@@ -1251,21 +1314,37 @@ dom.profileTrack.addEventListener("change", () => {
   updateCustomTrackVisibility();
   const chosenTrack = dom.profileTrack.value;
   if (chosenTrack === "custom") {
+    pickedLanguagePills = [];
     pickedSkillPills = [];
+    renderSelectedLanguagePills();
     renderSelectedSkillPills();
-    dom.skillAutoHint.textContent = "คุณเลือกระบุสายงานเอง — กรุณาเลือกหรือพิมพ์ทักษะที่ต้องการด้วยตัวเอง";
+    dom.skillAutoHint.textContent = "คุณเลือกระบุสายงานเอง — กรุณาเลือกหรือพิมพ์ภาษาโปรแกรมและทักษะด้วยตัวเอง";
     dom.skillAutoHint.hidden = false;
     return;
   }
-  const recommended = TRACK_RECOMMENDED_SKILLS[chosenTrack];
+  const recommended = TRACK_RECOMMENDED_PROFILE[chosenTrack];
   if (recommended) {
-    pickedSkillPills = [...recommended];
+    pickedLanguagePills = [...recommended.languages];
+    pickedSkillPills = [...recommended.skills];
+    renderSelectedLanguagePills();
     renderSelectedSkillPills();
-    dom.skillAutoHint.textContent = "ระบบแนะนำทักษะพื้นฐานที่เหมาะกับสายงานนี้ให้อัตโนมัติ (กด × ลบ หรือเพิ่มเองได้)";
+    dom.skillAutoHint.textContent = "ระบบแนะนำภาษาโปรแกรมและทักษะพื้นฐานของสายงานนี้ให้อัตโนมัติ (กด × ลบ หรือเพิ่มเองได้)";
     dom.skillAutoHint.hidden = false;
   } else {
     dom.skillAutoHint.hidden = true;
   }
+});
+
+dom.languagePicker.addEventListener("change", () => {
+  const chosenLang = dom.languagePicker.value;
+  if (!chosenLang) {
+    return;
+  }
+  if (!pickedLanguagePills.includes(chosenLang)) {
+    pickedLanguagePills.push(chosenLang);
+    renderSelectedLanguagePills();
+  }
+  dom.languagePicker.value = "";
 });
 
 dom.skillPicker.addEventListener("change", () => {
@@ -1293,6 +1372,7 @@ dom.profileForm.addEventListener("submit", (event) => {
   const level = Number(dom.profileLevel.value);
   const track = dom.profileTrack.value;
   const customTrackText = dom.profileCustomTrack.value.trim();
+  const combinedLanguages = getCombinedLanguagesText();
   const combinedSkills = getCombinedSkillsText();
 
   if (!Number.isFinite(timeAmount) || timeAmount <= 0) {
@@ -1309,9 +1389,9 @@ dom.profileForm.addEventListener("submit", (event) => {
     showProfileError("กรุณาเลือกสายงานหรือระบุสายงานของคุณเอง");
     return;
   }
-  if (!combinedSkills) {
-    showProfileError("กรุณาเลือกทักษะจากรายการ หรือพิมพ์ทักษะที่คุณสนใจอย่างน้อย 1 อย่าง");
-    dom.skillPicker.focus();
+  if (!combinedLanguages && !combinedSkills) {
+    showProfileError("กรุณาเลือกภาษาโปรแกรมหรือทักษะอย่างน้อย 1 อย่าง");
+    dom.languagePicker.focus();
     return;
   }
 
@@ -1321,6 +1401,7 @@ dom.profileForm.addEventListener("submit", (event) => {
     level,
     track,
     customTrackText,
+    languagesText: combinedLanguages,
     skillsText: combinedSkills,
     personalNote: dom.profilePersonalNote.value.trim()
   };
@@ -1338,8 +1419,11 @@ dom.profileForm.addEventListener("submit", (event) => {
 
 function buildIdeaCopyText(idea, profile) {
   const timeSummary = buildTimeSummary(idea, profile);
-  const uniqueStack = [...new Set(idea.techStack || [])];
-  const stackText = uniqueStack.join(", ");
+  const uniqueLanguages = [...new Set(idea.languages || [])];
+  const uniqueSkills = [...new Set(idea.skills || [])];
+  const allStack = [...new Set([...uniqueLanguages, ...uniqueSkills])];
+  const langText = uniqueLanguages.join(", ");
+  const skillText = uniqueSkills.join(", ");
   const trackLabel =
     profile.track === "custom" && profile.customTrackText
       ? profile.customTrackText
@@ -1347,7 +1431,7 @@ function buildIdeaCopyText(idea, profile) {
   const levelLabel = LEVEL_LABELS[profile.level] || "ไม่ระบุ";
   const unitLabel = profile.timeUnit === "week" ? "ชั่วโมง/สัปดาห์" : "ชั่วโมง/วัน";
   const personalNoteLine = profile.personalNote ? `- หมายเหตุเพิ่มเติมของผม: ${profile.personalNote}` : "";
-  const techGlossaryLines = uniqueStack.map((tag) => {
+  const techGlossaryLines = allStack.map((tag) => {
     const entry = getGlossaryEntry(tag);
     return `  - ${tag}: ${entry.what}`;
   });
@@ -1359,7 +1443,8 @@ function buildIdeaCopyText(idea, profile) {
     `- สายงาน / เป้าหมายหลัก: ${trackLabel}`,
     `- ระดับประสบการณ์ปัจจุบัน: ${levelLabel}`,
     `- เวลาที่สะดวกฝึกจริง: ${profile.timeAmount} ${unitLabel}`,
-    `- ทักษะที่มีอยู่หรือกำลังฝึก: ${profile.skillsText || stackText}`,
+    `- ภาษาโปรแกรมที่ใช้ / อยากฝึก: ${profile.languagesText || langText}`,
+    `- ทักษะโปรแกรมและเครื่องมือ: ${profile.skillsText || skillText}`,
     personalNoteLine,
     ``,
     `## 2. รายละเอียดโปรเจกต์จาก NextCode`,
@@ -1368,11 +1453,13 @@ function buildIdeaCopyText(idea, profile) {
     `- ภาพรวมโปรเจกต์: ${idea.description}`,
     `- ปัญหาที่แก้ / ประโยชน์ที่ได้จริง: ${idea.problem}`,
     `- เป้าหมายของโปรเจกต์: ${idea.goal}`,
+    `- ภาษาโปรแกรมที่ใช้: ${langText}`,
+    `- ทักษะและหัวข้อที่เกี่ยวข้อง: ${skillText}`,
     `- ประมาณการเวลาและเหตุผล: ${timeSummary.headline} (${timeSummary.reason})`,
     `- เกณฑ์ที่ถือว่าทำสำเร็จและใช้งานได้จริง: ${idea.doneCriteria}`,
     `- แนวทางต่อยอดหลังทำรุ่นแรกเสร็จ: ${idea.nextExtension}`,
     ``,
-    `## 3. ชุดเทคโนโลยีและหัวข้อที่ต้องศึกษาในโปรเจกต์นี้ (${stackText})`,
+    `## 3. ความหมายของภาษาและเทคโนโลยีที่ต้องศึกษาในโปรเจกต์นี้`,
     ...techGlossaryLines,
     ``,
     `## 4. คำสั่งและแนวทางที่ต้องการให้โค้ชช่วย`,

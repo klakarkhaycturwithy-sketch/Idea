@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="stylesheet" href="style.css?v=15" />
 </head>
 <body>
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
@@ -129,35 +129,56 @@
             />
           </div>
 
-          <div class="form-field form-field-wide">
-            <label for="skill-picker">ทักษะหรือหัวข้อที่มี / อยากฝึก (เลือกสายงานด้านบนเพื่อแนะนำอัตโนมัติ หรือเลือก/พิมพ์เพิ่มเอง)</label>
-            <p id="skill-auto-hint" class="skill-auto-hint" hidden></p>
+          <p id="skill-auto-hint" class="skill-auto-hint form-field-wide" hidden></p>
+
+          <div class="form-field">
+            <label for="language-picker">ภาษาโปรแกรมที่ใช้ / อยากฝึก (ระบบแนะอัตโนมัติ หรือเลือกเอง)</label>
+            <select id="language-picker">
+              <option value="">-- เลือกภาษาโปรแกรม --</option>
+              <option value="JavaScript">JavaScript — เว็บโต้ตอบได้ &amp; เซิร์ฟเวอร์</option>
+              <option value="Python">Python — ทั่วไป, อัตโนมัติ, ข้อมูล, AI</option>
+              <option value="C#">C# — เกม Unity, Windows, องค์กร</option>
+              <option value="Luau">Luau — สคริปต์เกม Roblox Studio</option>
+              <option value="Java">Java — แอป Android &amp; ระบบขนาดใหญ่</option>
+              <option value="Kotlin">Kotlin — แอป Android</option>
+              <option value="Swift">Swift — แอป iPhone และ Mac</option>
+              <option value="C / C++">C / C++ — OS, เกม, โปรแกรมความเร็วสูง</option>
+              <option value="PHP">PHP — เว็บไซต์และระบบหลังบ้าน</option>
+              <option value="TypeScript">TypeScript — JS แบบตรวจชนิดข้อมูล</option>
+              <option value="Go / Rust">Go / Rust — เซิร์ฟเวอร์ &amp; ระบบประสิทธิภาพสูง</option>
+              <option value="SQL">SQL — ค้นหาและจัดการฐานข้อมูล</option>
+            </select>
+            <div id="selected-languages-list" class="selected-skills-list" aria-live="polite" hidden></div>
+            <input
+              id="profile-languages"
+              type="text"
+              placeholder="พิมพ์ภาษาเพิ่มเติมเองได้ (เช่น Dart, Ruby)"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="skill-picker">ทักษะโปรแกรม / เฟรมเวิร์ก และหัวข้อ</label>
             <select id="skill-picker">
-              <option value="">-- กดเลือกทักษะหรือหัวข้อที่ต้องการเพิ่ม --</option>
+              <option value="">-- เลือกทักษะ / เครื่องมือ --</option>
               <option value="HTML">HTML</option>
               <option value="CSS">CSS</option>
-              <option value="JavaScript">JavaScript</option>
-              <option value="TypeScript">TypeScript</option>
               <option value="React">React</option>
               <option value="React Native">React Native</option>
               <option value="Vue">Vue</option>
               <option value="Node.js">Node.js</option>
-              <option value="Python">Python</option>
-              <option value="MySQL">MySQL / SQL</option>
-              <option value="Go">Go</option>
-              <option value="C#">C#</option>
-              <option value="Java">Java</option>
-              <option value="PHP">PHP</option>
-              <option value="C++">C++</option>
-              <option value="Luau">Luau (Roblox)</option>
-              <option value="Godot Engine">Godot Engine</option>
-              <option value="Unity">Unity</option>
+              <option value="MySQL">MySQL / ฐานข้อมูล</option>
+              <option value="REST API">REST API</option>
+              <option value="WebSockets">WebSockets</option>
               <option value="Git">Git</option>
               <option value="Docker">Docker</option>
-              <option value="Playwright">Playwright</option>
               <option value="Nginx">Nginx</option>
+              <option value="Playwright">Playwright</option>
+              <option value="Godot Engine">Godot Engine</option>
+              <option value="Unity">Unity</option>
               <option value="NLP">AI / NLP</option>
               <option value="Machine Learning">Machine Learning</option>
+              <option value="Game Loop">Game Loop</option>
+              <option value="State Machine">State Machine</option>
             </select>
 
             <div id="selected-skills-list" class="selected-skills-list" aria-live="polite" hidden></div>
@@ -165,7 +186,7 @@
             <input
               id="profile-skills"
               type="text"
-              placeholder="ไม่มีในตัวเลือกด้านบน? พิมพ์ทักษะเพิ่มเติมตรงนี้ได้เลย (คั่นด้วยลูกน้ำ เช่น Rust, Next.js)"
+              placeholder="พิมพ์ทักษะเพิ่มเติมตรงนี้ได้ (เช่น Tailwind, Redis)"
             />
           </div>
 
@@ -220,8 +241,12 @@
               <dd id="idea-time-reason" class="time-reason-text"></dd>
             </div>
             <div class="meta-item meta-item-wide">
-              <dt>ภาษาโปรแกรม ทักษะ และหัวข้อที่ใช้ (กดแต่ละแท็กเพื่อดูคำอธิบาย)</dt>
-              <dd id="idea-tech-stack" class="tag-list"></dd>
+              <dt>ภาษาโปรแกรมที่ใช้ (กดเพื่อดูว่าใช้ทำอะไร)</dt>
+              <dd id="idea-languages" class="tag-list"></dd>
+            </div>
+            <div class="meta-item meta-item-wide">
+              <dt>ทักษะโปรแกรมและหัวข้อที่เกี่ยวข้อง (กดเพื่อดูคำอธิบาย)</dt>
+              <dd id="idea-skills" class="tag-list"></dd>
             </div>
           </dl>
 
@@ -355,7 +380,7 @@
     </div>
   </dialog>
 
-  <script src="ideas.js?v=14"></script>
-  <script src="script.js?v=14"></script>
+  <script src="ideas.js?v=15"></script>
+  <script src="script.js?v=15"></script>
 </body>
 </html>

@@ -286,6 +286,22 @@ body {
   font-size: 0.82rem;
 }
 
+.selected-lang-pill {
+  background-color: hsla(156, 64%, 44%, 0.16);
+  border-color: hsla(156, 64%, 44%, 0.45);
+}
+
+.lang-tag-btn {
+  background-color: hsla(156, 64%, 44%, 0.14);
+  border-color: hsla(156, 64%, 44%, 0.42);
+  color: hsl(156, 80%, 78%);
+}
+
+.lang-tag-btn:hover {
+  border-color: var(--success);
+  background-color: hsla(156, 64%, 44%, 0.24);
+}
+
 .selected-skill-remove {
   background: transparent;
   border: none;
@@ -570,34 +586,96 @@ body {
 }
 
 .recommendation-card {
-  transition: border-color 0.2s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s ease, box-shadow 0.35s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.idea-overview-box {
+  position: relative;
+  overflow: hidden;
 }
 
 .recommendation-card.is-shuffling {
-  border-color: hsl(252, 78%, 67%);
-  box-shadow: 0 0 28px hsla(252, 78%, 67%, 0.35);
-  transform: scale(0.992);
+  border-color: hsla(252, 82%, 70%, 0.85);
+  box-shadow: 0 0 36px hsla(252, 82%, 67%, 0.28);
+  transform: scale(0.996);
 }
 
-.recommendation-card.is-shuffling #idea-title {
-  color: hsl(252, 90%, 82%);
-  opacity: 0.85;
+.recommendation-card.is-shuffling .idea-overview-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    hsla(212, 95%, 72%, 0.12) 48%,
+    hsla(156, 75%, 65%, 0.12) 54%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  animation: shimmerSweep 0.75s ease-in-out infinite;
+  pointer-events: none;
+}
+
+#idea-title {
+  transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+}
+
+#idea-title.is-rolling {
+  opacity: 0.42;
+  transform: translateY(-4px);
+  filter: blur(0.6px);
 }
 
 .recommendation-card.is-revealed {
-  animation: cardRevealPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: cardRevealPop 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.recommendation-card.is-revealed .meta-grid,
+.recommendation-card.is-revealed .detail-grid,
+.recommendation-card.is-revealed .spark-box {
+  animation: sectionFadeLift 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.recommendation-card.is-revealed .detail-grid {
+  animation-delay: 0.05s;
+}
+
+.recommendation-card.is-revealed .spark-box {
+  animation-delay: 0.1s;
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 @keyframes cardRevealPop {
   0% {
-    opacity: 0.72;
-    transform: translateY(6px) scale(0.985);
-    box-shadow: 0 0 30px hsla(212, 92%, 62%, 0.45);
+    opacity: 0.85;
+    transform: translateY(8px) scale(0.99);
+    box-shadow: 0 0 34px hsla(212, 92%, 62%, 0.42);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
     box-shadow: none;
+  }
+}
+
+@keyframes sectionFadeLift {
+  0% {
+    opacity: 0.25;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
