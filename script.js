@@ -477,6 +477,7 @@ const dom = {
   copyLangDialog: document.getElementById("copy-lang-dialog"),
   copyAiStep: document.getElementById("copy-ai-step"),
   copyAiOptions: document.getElementById("copy-ai-options"),
+  copyCustomAiRow: document.getElementById("copy-custom-ai-row"),
   copyCustomAiInput: document.getElementById("copy-custom-ai-input"),
   copyCustomAiNextBtn: document.getElementById("copy-custom-ai-next-btn"),
   cancelCopyStep1Btn: document.getElementById("cancel-copy-step1-btn"),
@@ -1829,24 +1830,30 @@ function renderCopyAiOptions() {
   }
   dom.copyAiOptions.textContent = "";
   const profileTools = splitCommaList(appState.profile.aiToolsText);
-  const profileLower = new Set(profileTools.map((entry) => entry.toLowerCase()));
+
+  if (dom.copyCustomAiRow) {
+    dom.copyCustomAiRow.hidden = profileTools.length > 0;
+  }
+
+  if (profileTools.length === 1) {
+    const singleTool = profileTools[0];
+    dom.copyAiOptions.appendChild(createCopyAiButton(singleTool, singleTool, "is-profile-ai"));
+    return;
+  }
 
   if (profileTools.length > 1) {
     dom.copyAiOptions.appendChild(
       createCopyAiButton(`ใช้ร่วมกันทุกตัว (${profileTools.length} ตัว)`, "__all__", "is-all-ai")
     );
+    profileTools.forEach((toolName) => {
+      dom.copyAiOptions.appendChild(createCopyAiButton(toolName, toolName, "is-profile-ai"));
+    });
+    return;
   }
 
-  profileTools.forEach((toolName) => {
-    dom.copyAiOptions.appendChild(createCopyAiButton(`★ ${toolName}`, toolName, "is-profile-ai"));
-  });
-
   DEFAULT_AI_TOOL_PRESETS.forEach((presetName) => {
-    if (!profileLower.has(presetName.toLowerCase())) {
-      dom.copyAiOptions.appendChild(createCopyAiButton(presetName, presetName));
-    }
+    dom.copyAiOptions.appendChild(createCopyAiButton(presetName, presetName));
   });
-
   dom.copyAiOptions.appendChild(createCopyAiButton("ทั่วไป (ไม่ระบุ AI)", "__general__"));
 }
 

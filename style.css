@@ -481,6 +481,10 @@ body {
   margin-bottom: 6px;
 }
 
+.copy-custom-ai-row[hidden] {
+  display: none;
+}
+
 .copy-custom-ai-row input {
   background-color: hsla(222, 34%, 8%, 0.9);
   color: var(--text-primary);
