@@ -563,6 +563,23 @@ function scoreIdea(idea, state) {
   return score;
 }
 
+function filterPoolByTrack(pool, track, userTokens) {
+  if (track === "custom") {
+    if (userTokens.length === 0) {
+      return pool;
+    }
+    const customMatches = pool.filter((idea) => countSkillMatches(idea, userTokens) > 0);
+    return customMatches.length > 0 ? customMatches : pool;
+  }
+  if (track === "general") {
+    return pool;
+  }
+  const trackMatches = pool.filter(
+    (idea) => Array.isArray(idea.tracks) && idea.tracks.includes(track)
+  );
+  return trackMatches.length > 0 ? trackMatches : pool;
+}
+
 function getStrictProfilePool(pool, state) {
   const track = state.profile.track || "general";
   const userLevel = Number(state.profile.level) || 1;
@@ -570,21 +587,7 @@ function getStrictProfilePool(pool, state) {
     `${state.profile.languagesText} ${state.profile.skillsText} ${state.profile.customTrackText} ${state.profile.personalNote}`
   );
 
-  let candidatePool = pool;
-
-  if (track !== "general" && track !== "custom") {
-    const trackMatches = candidatePool.filter(
-      (idea) => Array.isArray(idea.tracks) && idea.tracks.includes(track)
-    );
-    if (trackMatches.length > 0) {
-      candidatePool = trackMatches;
-    }
-  } else if (track === "custom" && userTokens.length > 0) {
-    const customMatches = candidatePool.filter((idea) => countSkillMatches(idea, userTokens) > 0);
-    if (customMatches.length > 0) {
-      candidatePool = customMatches;
-    }
-  }
+  let candidatePool = filterPoolByTrack(pool, track, userTokens);
 
   const levelMatches = candidatePool.filter(
     (idea) => Math.abs(idea.difficulty - userLevel) <= 1
@@ -941,6 +944,17 @@ function updateCustomTrackVisibility() {
   dom.profileCustomTrack.required = isCustom;
 }
 
+function partitionPickerPills(pickerEl, textInputEl, savedText) {
+  const optionSet = new Set(
+    Array.from(pickerEl.options)
+      .map((opt) => opt.value)
+      .filter(Boolean)
+  );
+  const allSaved = splitCommaList(savedText);
+  textInputEl.value = allSaved.filter((entry) => !optionSet.has(entry)).join(", ");
+  return allSaved.filter((entry) => optionSet.has(entry));
+}
+
 function renderProfileSection(state, forceOpen = false) {
   dom.profileTimeAmount.value = String(state.profileSaved ? state.profile.timeAmount : state.profile.timeAmount || 0);
   dom.profileTimeUnit.value = state.profile.timeUnit || "day";
@@ -949,34 +963,8 @@ function renderProfileSection(state, forceOpen = false) {
   dom.profileCustomTrack.value = state.profile.customTrackText || "";
   dom.profilePersonalNote.value = state.profile.personalNote || "";
 
-  const langPickerOptions = new Set(
-    Array.from(dom.languagePicker.options)
-      .map((opt) => opt.value)
-      .filter(Boolean)
-  );
-  const allSavedLanguages = (state.profile.languagesText || "")
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean);
-  pickedLanguagePills = allSavedLanguages.filter((lang) => langPickerOptions.has(lang));
-  dom.profileLanguages.value = allSavedLanguages
-    .filter((lang) => !langPickerOptions.has(lang))
-    .join(", ");
-
-  const pickerOptions = new Set(
-    Array.from(dom.skillPicker.options)
-      .map((opt) => opt.value)
-      .filter(Boolean)
-  );
-  const allSavedSkills = (state.profile.skillsText || "")
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  pickedSkillPills = allSavedSkills.filter((skill) => pickerOptions.has(skill));
-  dom.profileSkills.value = allSavedSkills
-    .filter((skill) => !pickerOptions.has(skill))
-    .join(", ");
+  pickedLanguagePills = partitionPickerPills(dom.languagePicker, dom.profileLanguages, state.profile.languagesText);
+  pickedSkillPills = partitionPickerPills(dom.skillPicker, dom.profileSkills, state.profile.skillsText);
 
   renderSelectedLanguagePills();
   renderSelectedSkillPills();
@@ -1164,11 +1152,57 @@ async function playStartProjectChime() {
     osc.stop(baseTime + idx * 0.09 + 0.48);
   });
   window.setTimeout(() => {
-    sfxCtx.close().catch(() => {});
+    sfxCtx.close().catch((err) => console.debug("AudioContext close skipped:", err));
   }, 1200);
 }
 
 /* ==================== SHOOTING STARS BACKGROUND ==================== */
+function renderStarfieldFrame(ctx, field) {
+  ctx.clearRect(0, 0, field.width, field.height);
+
+  for (const star of field.stars) {
+    star.alpha += star.twinkleSpeed;
+    if (star.alpha > 0.9 || star.alpha < 0.2) {
+      star.twinkleSpeed *= -1;
+    }
+    ctx.fillStyle = `rgba(210, 228, 255, ${star.alpha.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (Math.random() < 0.014 && field.shootingStars.length < 3) {
+    field.shootingStars.push({
+      x: Math.random() * field.width * 0.85 + field.width * 0.1,
+      y: Math.random() * field.height * 0.35,
+      vx: -(Math.random() * 4 + 5),
+      vy: Math.random() * 2.5 + 2.5,
+      length: Math.random() * 90 + 70,
+      life: 1
+    });
+  }
+
+  field.shootingStars = field.shootingStars.filter((meteor) => meteor.life > 0.02);
+  for (const meteor of field.shootingStars) {
+    const tailX = meteor.x - meteor.vx * (meteor.length / 8);
+    const tailY = meteor.y - meteor.vy * (meteor.length / 8);
+    const grad = ctx.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
+    grad.addColorStop(0, `rgba(147, 197, 253, ${meteor.life.toFixed(2)})`);
+    grad.addColorStop(1, "rgba(147, 197, 253, 0)");
+
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(meteor.x, meteor.y);
+    ctx.lineTo(tailX, tailY);
+    ctx.stroke();
+
+    meteor.x += meteor.vx;
+    meteor.y += meteor.vy;
+    meteor.life *= 0.965;
+  }
+}
+
 function initStarfield() {
   const canvas = dom.starCanvas;
   if (!canvas) {
@@ -1179,75 +1213,25 @@ function initStarfield() {
     return;
   }
 
-  let width = 0;
-  let height = 0;
-  let stars = [];
-  let shootingStars = [];
+  const field = { width: 0, height: 0, stars: [], shootingStars: [] };
 
   function resize() {
-    width = window.innerWidth;
-    height = window.innerHeight;
-    canvas.width = width;
-    canvas.height = height;
-    const count = Math.min(110, Math.floor((width * height) / 14000));
-    stars = Array.from({ length: count }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
+    field.width = window.innerWidth;
+    field.height = window.innerHeight;
+    canvas.width = field.width;
+    canvas.height = field.height;
+    const count = Math.min(110, Math.floor((field.width * field.height) / 14000));
+    field.stars = Array.from({ length: count }, () => ({
+      x: Math.random() * field.width,
+      y: Math.random() * field.height,
       radius: Math.random() * 1.4 + 0.4,
       alpha: Math.random() * 0.6 + 0.25,
       twinkleSpeed: Math.random() * 0.015 + 0.005
     }));
   }
 
-  function spawnShootingStar() {
-    shootingStars.push({
-      x: Math.random() * width * 0.85 + width * 0.1,
-      y: Math.random() * height * 0.35,
-      vx: -(Math.random() * 4 + 5),
-      vy: Math.random() * 2.5 + 2.5,
-      length: Math.random() * 90 + 70,
-      life: 1
-    });
-  }
-
   function tick() {
-    ctx.clearRect(0, 0, width, height);
-
-    for (const star of stars) {
-      star.alpha += star.twinkleSpeed;
-      if (star.alpha > 0.9 || star.alpha < 0.2) {
-        star.twinkleSpeed *= -1;
-      }
-      ctx.fillStyle = `rgba(210, 228, 255, ${star.alpha.toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    if (Math.random() < 0.014 && shootingStars.length < 3) {
-      spawnShootingStar();
-    }
-
-    shootingStars = shootingStars.filter((meteor) => meteor.life > 0.02);
-    for (const meteor of shootingStars) {
-      const tailX = meteor.x - meteor.vx * (meteor.length / 8);
-      const tailY = meteor.y - meteor.vy * (meteor.length / 8);
-      const grad = ctx.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
-      grad.addColorStop(0, `rgba(147, 197, 253, ${meteor.life.toFixed(2)})`);
-      grad.addColorStop(1, "rgba(147, 197, 253, 0)");
-
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(meteor.x, meteor.y);
-      ctx.lineTo(tailX, tailY);
-      ctx.stroke();
-
-      meteor.x += meteor.vx;
-      meteor.y += meteor.vy;
-      meteor.life *= 0.965;
-    }
-
+    renderStarfieldFrame(ctx, field);
     requestAnimationFrame(tick);
   }
 
@@ -1989,8 +1973,10 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register("./sw.js", { updateViaCache: "none" })
-      .then((registration) => registration.update().catch(() => {}))
-      .catch(() => {});
+      .then((registration) =>
+        registration.update().catch((err) => console.debug("SW update skipped:", err))
+      )
+      .catch((err) => console.debug("SW registration skipped:", err));
   });
 }
 
