@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=18" />
+  <link rel="stylesheet" href="style.css?v=19" />
 </head>
 <body>
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
@@ -236,6 +236,28 @@
           </div>
 
           <div class="form-field form-field-wide">
+            <span class="field-label">AI / เครื่องมือช่วยเขียนโค้ดที่ใช้งาน (เลือกได้หลายตัว และพิมพ์เพิ่มเองได้)</span>
+            <div id="ai-tools-checkboxes" class="ai-tools-grid" role="group" aria-label="เลือก AI หรือเครื่องมือที่ใช้งาน">
+              <label class="ai-tool-chip"><input type="checkbox" value="Antigravity" /> <span>Antigravity</span></label>
+              <label class="ai-tool-chip"><input type="checkbox" value="Codex" /> <span>Codex</span></label>
+              <label class="ai-tool-chip"><input type="checkbox" value="VS Code" /> <span>VS Code</span></label>
+              <label class="ai-tool-chip"><input type="checkbox" value="Claude Code" /> <span>Claude Code</span></label>
+              <label class="ai-tool-chip"><input type="checkbox" value="Cursor" /> <span>Cursor</span></label>
+              <label class="ai-tool-chip"><input type="checkbox" value="GitHub Copilot" /> <span>GitHub Copilot</span></label>
+              <label class="ai-tool-chip"><input type="checkbox" value="Windsurf" /> <span>Windsurf</span></label>
+              <label class="ai-tool-chip"><input type="checkbox" value="ChatGPT" /> <span>ChatGPT</span></label>
+              <label class="ai-tool-chip"><input type="checkbox" value="Gemini" /> <span>Gemini</span></label>
+              <label class="ai-tool-chip"><input type="checkbox" value="Claude" /> <span>Claude</span></label>
+            </div>
+            <input
+              id="profile-ai-tools"
+              type="text"
+              aria-label="พิมพ์ AI หรือเครื่องมือเพิ่มเติม"
+              placeholder="มี AI หรือ Editor อื่นเพิ่มเติม? พิมพ์คั่นด้วยลูกน้ำ (เช่น Cline, Trae, DeepSeek)"
+            />
+          </div>
+
+          <div class="form-field form-field-wide">
             <label for="profile-personal-note">ข้อมูลส่วนตัวหรือรายละเอียดเพิ่มเติมของคุณ (เขียนเอง)</label>
             <textarea
               id="profile-personal-note"
@@ -338,6 +360,7 @@
               คัดลอกเป็น Prompt (นำไปวางค้นคว้าหรือถาม AI ต่อได้เลย)
             </button>
           </div>
+          <p id="copy-ai-hint" class="copy-ai-hint" hidden></p>
         </div>
 
         <div class="action-bar" role="group" aria-label="การจัดการโปรเจกต์ที่แนะนำ">
@@ -453,7 +476,7 @@
     </div>
   </dialog>
 
-  <script src="ideas.js?v=18"></script>
-  <script src="script.js?v=18"></script>
+  <script src="ideas.js?v=19"></script>
+  <script src="script.js?v=19"></script>
 </body>
 </html>

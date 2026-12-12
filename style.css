@@ -316,6 +316,54 @@ body {
   color: hsl(4, 90%, 72%);
 }
 
+.ai-tools-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid hsla(215, 25%, 36%, 0.65);
+  background-color: hsla(222, 34%, 11%, 0.85);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ai-tool-chip:hover {
+  border-color: hsla(252, 82%, 70%, 0.6);
+  color: var(--text-primary);
+}
+
+.ai-tool-chip:has(input:checked) {
+  border-color: hsla(252, 82%, 70%, 0.85);
+  background-color: hsla(252, 80%, 62%, 0.2);
+  color: hsl(252, 92%, 86%);
+  box-shadow: 0 0 12px hsla(252, 80%, 62%, 0.18);
+}
+
+.ai-tool-chip input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  accent-color: hsl(252, 82%, 70%);
+  cursor: pointer;
+}
+
+.copy-ai-hint {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: hsl(252, 85%, 80%);
+}
+
 .profile-error-banner {
   background-color: hsla(4, 78%, 60%, 0.14);
   border: 1px solid hsla(4, 78%, 60%, 0.45);

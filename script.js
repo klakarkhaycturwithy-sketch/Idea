@@ -336,6 +336,49 @@ const TECH_GLOSSARY = {
   }
 };
 
+const AI_TOOL_GUIDANCE = {
+  antigravity: {
+    th: "Antigravity (Agentic AI IDE): แบ่งงานเป็น Milestone ย่อยที่มีเกณฑ์ตรวจสอบได้จริง ระบุไฟล์/โฟลเดอร์เป้าหมาย คำสั่งเทสต์หรือจุดตรวจหน้าเว็บชัดเจน และสอนทีละขั้นโดยไม่ทิ้งโค้ดทั้งโปรเจกต์ทีเดียว",
+    en: "Antigravity (Agentic AI IDE): Structure guidance into verifiable milestones with exact target file paths, clear browser/terminal checks, and step-by-step coaching rather than dumping the full codebase."
+  },
+  codex: {
+    th: "Codex (Coding Agent / CLI): กำหนดขอบเขตโมดูล Input/Output เกณฑ์ Acceptance Criteria และคำสั่งรัน Unit Test/Check ใน Terminal ให้ชัดเพื่อให้สั่งงานและตรวจผลลัพธ์ทีละส่วนได้แม่นยำ",
+    en: "Codex (Coding Agent / CLI): Define sharp module contracts, acceptance criteria, and runnable CLI test/check commands so each implementation step can be verified automatically."
+  },
+  "vs code": {
+    th: "VS Code (Code Editor): แนะนำโครงสร้างโฟลเดอร์ Extension ฟรีที่ช่วยงาน (เช่น Live Server, ESLint/Pylance), คำสั่งใช้งาน Integrated Terminal และจุดวาง Breakpoint เพื่อฝึก Debug ด้วยตัวเอง",
+    en: "VS Code (Code Editor): Include clean workspace folder layout, helpful free extensions (e.g., Live Server, ESLint/Pylance), integrated terminal commands, and debugger/breakpoint tips."
+  },
+  "claude code": {
+    th: "Claude Code (Terminal Coding Agent): สรุปสถาปัตยกรรมไฟล์ที่เกี่ยวข้อง ขอบเขตห้ามแก้เกินจำเป็น ให้ขอคำอธิบายเหตุผลก่อนแก้ไฟล์ และแนบคำสั่งตรวจสอบหลังจบแต่ละขั้น",
+    en: "Claude Code (Terminal Coding Agent): Provide concise architectural context, strict edit boundaries, explain-first coaching guardrails, and exact post-edit test commands."
+  },
+  cursor: {
+    th: "Cursor (AI Code Editor): ออกแบบไฟล์ให้เล็กแยกหน้าที่ชัดเจนเพื่อให้ใช้ @file อ้างอิงง่าย และแยกชัดว่าส่วนไหนควรฝึกพิมพ์เองเทียบกับส่วนที่ให้ช่วยรีวิว Diff",
+    en: "Cursor (AI Code Editor): Keep files small and modular for clean @file referencing, and separate what I should hand-write from what I review through AI diff explanations."
+  },
+  "github copilot": {
+    th: "GitHub Copilot: เน้นสอนตั้งชื่อฟังก์ชัน Type/Signature และเขียน Test Case นำหน้าเพื่อให้ควบคุมการแนะนำโค้ดอย่างเข้าใจ ไม่กดรับโค้ดโดยไม่รู้การทำงาน",
+    en: "GitHub Copilot: Emphasize clear function signatures, intent comments, and test-first prompts so completions stay intentional and fully understood."
+  },
+  windsurf: {
+    th: "Windsurf (Cascade IDE): จัดลำดับขั้นการทำงานเป็นสเต็ปต่อเนื่องเพื่อติดตามการแก้ข้ามหลายไฟล์ได้ง่าย พร้อมสรุปเหตุผลเชิงโครงสร้างในแต่ละรอบ",
+    en: "Windsurf (Cascade IDE): Order steps cleanly across multi-file checkpoints with brief architectural reasoning after each stage."
+  },
+  chatgpt: {
+    th: "ChatGPT (Chat Coach): เน้นการถาม-ตอบเช็กความเข้าใจทีละขั้น ยกตัวอย่างโค้ดสั้น ๆ เฉพาะจุดที่ติด และแนะนำคำค้นคว้าเอกสารทางการประกอบ",
+    en: "ChatGPT (Chat Coach): Use interactive Q&A checkpoints, small focused snippets only when needed, and official documentation keywords."
+  },
+  gemini: {
+    th: "Gemini (Research & Learning Coach): เน้นจัดลำดับหัวข้อค้นคว้า เปรียบเทียบแนวทางออกแบบ 2 แบบให้ฝึกเลือกด้วยเหตุผล และแนะนำทีละขั้นจากง่ายไปยาก",
+    en: "Gemini (Research & Learning Coach): Provide an ordered study roadmap, trade-off comparisons between 2 clean approaches, and progressive step-by-step coaching."
+  },
+  claude: {
+    th: "Claude (Architecture & Code Coach): เน้นอธิบายโครงสร้างข้อมูล/State ให้เห็นภาพรวมชัดเจน วิเคราะห์ Edge Case และพาไล่แก้ทีละจุดเมื่อติดปัญหา",
+    en: "Claude (Architecture & Code Coach): Emphasize crisp data/state architecture explanations, edge-case analysis, and guided debugging step by step."
+  }
+};
+
 const DEFAULT_PROFILE = {
   timeAmount: 0,
   timeUnit: "day",
@@ -344,6 +387,7 @@ const DEFAULT_PROFILE = {
   level: "",
   languagesText: "",
   skillsText: "",
+  aiToolsText: "",
   personalNote: ""
 };
 
@@ -379,6 +423,8 @@ const dom = {
   skillAutoHint: document.getElementById("skill-auto-hint"),
   selectedSkillsList: document.getElementById("selected-skills-list"),
   profileSkills: document.getElementById("profile-skills"),
+  aiToolsCheckboxes: document.getElementById("ai-tools-checkboxes"),
+  profileAiTools: document.getElementById("profile-ai-tools"),
   profilePersonalNote: document.getElementById("profile-personal-note"),
   profileErrorBanner: document.getElementById("profile-error-banner"),
   profileGateCard: document.getElementById("profile-gate-card"),
@@ -399,6 +445,7 @@ const dom = {
   ideaDoneCriteria: document.getElementById("idea-done-criteria"),
   ideaExtension: document.getElementById("idea-extension"),
   copyIdeaBtn: document.getElementById("copy-idea-btn"),
+  copyAiHint: document.getElementById("copy-ai-hint"),
   startBtn: document.getElementById("start-btn"),
   randomBtn: document.getElementById("random-btn"),
   saveBtn: document.getElementById("save-btn"),
@@ -929,6 +976,44 @@ function getCombinedSkillsText() {
   return getCombinedListText(pickedSkillPills, dom.profileSkills);
 }
 
+function getCombinedAiToolsText() {
+  const checkedTools = dom.aiToolsCheckboxes
+    ? Array.from(dom.aiToolsCheckboxes.querySelectorAll('input[type="checkbox"]:checked')).map((cb) => cb.value.trim())
+    : [];
+  const customTools = splitCommaList(dom.profileAiTools ? dom.profileAiTools.value : "");
+  const seenLower = new Set();
+  const mergedTools = [];
+
+  [...checkedTools, ...customTools].forEach((toolName) => {
+    const key = toolName.toLowerCase();
+    if (!seenLower.has(key)) {
+      seenLower.add(key);
+      mergedTools.push(toolName);
+    }
+  });
+
+  return mergedTools.join(", ");
+}
+
+function syncAiToolCheckboxesAndInput(savedAiToolsText) {
+  if (!dom.aiToolsCheckboxes || !dom.profileAiTools) {
+    return;
+  }
+  const savedList = splitCommaList(savedAiToolsText);
+  const savedLowerSet = new Set(savedList.map((entry) => entry.toLowerCase()));
+  const presetLowerSet = new Set();
+
+  dom.aiToolsCheckboxes.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+    const presetLower = checkbox.value.trim().toLowerCase();
+    presetLowerSet.add(presetLower);
+    checkbox.checked = savedLowerSet.has(presetLower);
+  });
+
+  dom.profileAiTools.value = savedList
+    .filter((entry) => !presetLowerSet.has(entry.toLowerCase()))
+    .join(", ");
+}
+
 function showProfileError(message) {
   dom.profileErrorBanner.textContent = message;
   dom.profileErrorBanner.hidden = false;
@@ -965,6 +1050,7 @@ function renderProfileSection(state, forceOpen = false) {
 
   pickedLanguagePills = partitionPickerPills(dom.languagePicker, dom.profileLanguages, state.profile.languagesText);
   pickedSkillPills = partitionPickerPills(dom.skillPicker, dom.profileSkills, state.profile.skillsText);
+  syncAiToolCheckboxesAndInput(state.profile.aiToolsText);
 
   renderSelectedLanguagePills();
   renderSelectedSkillPills();
@@ -992,9 +1078,10 @@ function renderProfileSection(state, forceOpen = false) {
   const levelText = LEVEL_LABELS[state.profile.level] || "Beginner";
   const langText = state.profile.languagesText || "ยังไม่ระบุ";
   const skillText = state.profile.skillsText || "ยังไม่ระบุ";
+  const aiToolsSegment = state.profile.aiToolsText ? ` · AI ที่ใช้: ${state.profile.aiToolsText}` : "";
 
   dom.profileSummaryLine.textContent =
-    `สายงาน: ${trackText} · เวลา: ${state.profile.timeAmount} ${unitText} · ระดับ: ${levelText} · ภาษา: ${langText} · ทักษะ: ${skillText}`;
+    `สายงาน: ${trackText} · เวลา: ${state.profile.timeAmount} ${unitText} · ระดับ: ${levelText} · ภาษา: ${langText} · ทักษะ: ${skillText}${aiToolsSegment}`;
 
   dom.profileForm.hidden = !forceOpen;
   dom.profileSummaryLine.hidden = forceOpen;
@@ -1029,6 +1116,13 @@ function renderRecommendation(state, idea, reasonMode = "random") {
   dom.ideaGoal.textContent = idea.goal;
   dom.ideaDoneCriteria.textContent = idea.doneCriteria;
   dom.ideaExtension.textContent = idea.nextExtension;
+  if (dom.copyAiHint) {
+    const savedAiTools = state.profile.aiToolsText || "";
+    dom.copyAiHint.hidden = !savedAiTools;
+    dom.copyAiHint.textContent = savedAiTools
+      ? `Prompt จะถูกจัดรูปแบบให้เข้ากับ AI / เครื่องมือที่คุณเลือก: ${savedAiTools}`
+      : "";
+  }
 }
 
 function createProjectListItem(idea, actionButtons) {
@@ -1607,6 +1701,7 @@ dom.profileForm.addEventListener("submit", (event) => {
     customTrackText,
     languagesText: combinedLanguages,
     skillsText: combinedSkills,
+    aiToolsText: getCombinedAiToolsText(),
     personalNote: dom.profilePersonalNote.value.trim()
   };
   appState.profileSaved = true;
@@ -1622,6 +1717,39 @@ dom.profileForm.addEventListener("submit", (event) => {
   });
 });
 
+function buildAiToolSectionLines(aiToolsText, lang) {
+  const chosenTools = splitCommaList(aiToolsText);
+  if (chosenTools.length === 0) {
+    return [];
+  }
+  const isEnglish = lang === "en";
+  const header = isEnglish
+    ? `## 5. Tool-Specific Adaptation (${chosenTools.join(", ")})`
+    : `## 5. การปรับรูปแบบคำตอบให้เข้ากับ AI / เครื่องมือที่ใช้ (${chosenTools.join(", ")})`;
+
+  const lines = [``, header];
+  chosenTools.forEach((toolName) => {
+    const preset = AI_TOOL_GUIDANCE[toolName.toLowerCase()];
+    if (preset) {
+      lines.push(`- ${isEnglish ? preset.en : preset.th}`);
+      return;
+    }
+    const customLine = isEnglish
+      ? `${toolName}: Tailor file layout, step boundaries, prompts, and verification commands specifically to work smoothly inside ${toolName}.`
+      : `${toolName}: ปรับวิธีอธิบาย โครงสร้างไฟล์ คำสั่งเทสต์ และขั้นตอนลงมือทำทีละขั้นให้ทำงานร่วมกับ ${toolName} ได้คล่องตัวที่สุด`;
+    lines.push(`- ${customLine}`);
+  });
+
+  if (chosenTools.length > 1) {
+    lines.push(
+      isEnglish
+        ? `- Multi-Tool Workflow: Coordinate clearly across (${chosenTools.join(" + ")}), stating which actions belong in the editor/IDE, CLI/agent, or learning chat.`
+        : `- การใช้งานร่วมกันหลายตัว (${chosenTools.join(" + ")}): ช่วยแยกให้ชัดเจนว่าขั้นตอนใดควรทำใน Editor/IDE, ส่วนใดควรรันคำสั่งหรือตรวจสอบใน Terminal/Agent และส่วนใดควรถามทบทวนความเข้าใจ`
+    );
+  }
+  return lines;
+}
+
 function buildEnglishCopyPrompt(idea, profile) {
   const adapted = getAdaptedIdeaStack(idea, profile);
   const allStack = [...new Set([...adapted.languages, ...adapted.skills])];
@@ -1633,11 +1761,16 @@ function buildEnglishCopyPrompt(idea, profile) {
       : TRACK_LABELS[profile.track] || "General Software Engineering";
   const levelLabel = LEVEL_LABELS[profile.level] || "Developer";
   const unitLabel = profile.timeUnit === "week" ? "hours/week" : "hours/day";
+  const aiToolsLine = profile.aiToolsText ? `- AI & Coding Tools Used: ${profile.aiToolsText}` : "";
   const personalNoteLine = profile.personalNote ? `- Additional personal notes: ${profile.personalNote}` : "";
   const techLines = allStack.map((tag) => `  - ${tag}`);
+  const aiToolSection = buildAiToolSectionLines(profile.aiToolsText, "en");
+  const environmentIntro = profile.aiToolsText
+    ? ` Tailor your workflow, instructions, and verification steps for my tool stack: ${profile.aiToolsText}.`
+    : "";
 
   return [
-    `You are my senior software engineering mentor and coding coach. Help me research, architect, and build the project below step by step so I can learn deeply and create real working software.`,
+    `You are my senior software engineering mentor and coding coach.${environmentIntro} Help me research, architect, and build the project below step by step so I can learn deeply and create real working software.`,
     ``,
     `## 1. My Profile & Context`,
     `- Target Track / Goal: ${trackLabel}`,
@@ -1645,6 +1778,7 @@ function buildEnglishCopyPrompt(idea, profile) {
     `- Available Study Time: ${profile.timeAmount} ${unitLabel}`,
     `- Programming Languages: ${profile.languagesText || langText}`,
     `- Frameworks, Tools & Skills: ${profile.skillsText || skillText}`,
+    aiToolsLine,
     personalNoteLine,
     ``,
     `## 2. Project Specification (from NextCode)`,
@@ -1668,7 +1802,8 @@ function buildEnglishCopyPrompt(idea, profile) {
     `3. **Time-Boxed Milestones:** Break the build into small verifiable milestones that fit my schedule of ${profile.timeAmount} ${unitLabel}.`,
     `4. **Common Pitfalls & Edge Cases:** Warn me about security, performance, or logic bugs common in this type of project.`,
     `5. **Portfolio Extensions:** Suggest 2–3 practical upgrades after completing the core version.`,
-    `6. **Interactive Guidance:** Do NOT dump the full project code at once. Ask 2 quick comprehension check questions and give me ONLY Step 1 to implement first, along with how to verify it works.`
+    `6. **Interactive Guidance:** Do NOT dump the full project code at once. Ask 2 quick comprehension check questions and give me ONLY Step 1 to implement first, along with how to verify it works.`,
+    ...aiToolSection
   ]
     .filter((line, index, arr) => !(line === "" && (index === 0 || arr[index - 1] === "")))
     .join("\n");
@@ -1689,14 +1824,19 @@ function buildIdeaCopyText(idea, profile, lang = "th") {
       : TRACK_LABELS[profile.track] || "ทั่วไป";
   const levelLabel = LEVEL_LABELS[profile.level] || "ไม่ระบุ";
   const unitLabel = profile.timeUnit === "week" ? "ชั่วโมง/สัปดาห์" : "ชั่วโมง/วัน";
+  const aiToolsLine = profile.aiToolsText ? `- AI / เครื่องมือเขียนโค้ดที่ใช้ร่วมด้วย: ${profile.aiToolsText}` : "";
   const personalNoteLine = profile.personalNote ? `- หมายเหตุเพิ่มเติมของผม: ${profile.personalNote}` : "";
   const techGlossaryLines = allStack.map((tag) => {
     const entry = getGlossaryEntry(tag);
     return `  - ${tag}: ${entry.what}`;
   });
+  const aiToolSection = buildAiToolSectionLines(profile.aiToolsText, "th");
+  const environmentIntro = profile.aiToolsText
+    ? ` โดยช่วยปรับวิธีสอน ลำดับการทำงาน และคำสั่งตรวจสอบให้เหมาะกับการใช้งานร่วมกับ ${profile.aiToolsText} ของผมด้วย`
+    : "";
 
   return [
-    `คุณคือวิศวกรซอฟต์แวร์อาวุโสและโค้ชสอนเขียนโค้ดส่วนตัวของผม โปรดช่วยวิเคราะห์ ออกแบบโครงสร้าง และแนะนำแนวทางค้นคว้าสำหรับโปรเจกต์ด้านล่างนี้ เพื่อให้ผมนำไปต่อยอดและลงมือสร้างได้จริง`,
+    `คุณคือวิศวกรซอฟต์แวร์อาวุโสและโค้ชสอนเขียนโค้ดส่วนตัวของผม โปรดช่วยวิเคราะห์ ออกแบบโครงสร้าง และแนะนำแนวทางค้นคว้าสำหรับโปรเจกต์ด้านล่างนี้${environmentIntro} เพื่อให้ผมนำไปต่อยอดและลงมือสร้างได้จริง`,
     ``,
     `## 1. บริบทและข้อมูลส่วนตัวของผม`,
     `- สายงาน / เป้าหมายหลัก: ${trackLabel}`,
@@ -1704,6 +1844,7 @@ function buildIdeaCopyText(idea, profile, lang = "th") {
     `- เวลาที่สะดวกฝึกจริง: ${profile.timeAmount} ${unitLabel}`,
     `- ภาษาโปรแกรมที่ใช้ / อยากฝึก: ${profile.languagesText || langText}`,
     `- ทักษะโปรแกรมและเครื่องมือ: ${profile.skillsText || skillText}`,
+    aiToolsLine,
     personalNoteLine,
     ``,
     `## 2. รายละเอียดโปรเจกต์จาก NextCode`,
@@ -1727,7 +1868,8 @@ function buildIdeaCopyText(idea, profile, lang = "th") {
     `3. **แผนแบ่งงานตามเวลาจริง:** แตกงานเป็นช่วงย่อย (Milestones) พร้อมเกณฑ์เช็กว่าแต่ละช่วงเสร็จเมื่อใด ให้พอดีกับเวลา ${profile.timeAmount} ${unitLabel} ของผม`,
     `4. **จุดที่มักพลาด (Pitfalls & Edge Cases):** เตือนบั๊ก ความปลอดภัย หรือข้อควรระวังเชิงเทคนิคที่พบบ่อยในโปรเจกต์ลักษณะนี้`,
     `5. **ไอเดียต่อยอดระดับถัดไป:** เสนอแนวทางพัฒนาต่ออีก 2–3 ระดับเพื่อยกระดับงานนี้ให้โดดเด่นใน Portfolio`,
-    `6. **วิธีเริ่มสอน:** อย่าส่งโค้ดทั้งโปรเจกต์มาให้คัดลอก ให้ตั้งคำถามเช็กความเข้าใจสั้น ๆ 2 ข้อ แล้วบอกเฉพาะ **ขั้นตอนแรกสุด** ที่ผมต้องลงมือทำก่อน พร้อมวิธีตรวจสอบผลด้วยตัวเอง`
+    `6. **วิธีเริ่มสอน:** อย่าส่งโค้ดทั้งโปรเจกต์มาให้คัดลอก ให้ตั้งคำถามเช็กความเข้าใจสั้น ๆ 2 ข้อ แล้วบอกเฉพาะ **ขั้นตอนแรกสุด** ที่ผมต้องลงมือทำก่อน พร้อมวิธีตรวจสอบผลด้วยตัวเอง`,
+    ...aiToolSection
   ]
     .filter((line, index, arr) => !(line === "" && (index === 0 || arr[index - 1] === "")))
     .join("\n");
