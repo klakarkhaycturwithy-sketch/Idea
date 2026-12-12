@@ -383,6 +383,9 @@ const dom = {
   profileErrorBanner: document.getElementById("profile-error-banner"),
   profileGateCard: document.getElementById("profile-gate-card"),
   ideaCardSection: document.getElementById("idea-card-section"),
+  shuffleStage: document.getElementById("shuffle-stage"),
+  shuffleRollingTitle: document.getElementById("shuffle-rolling-title"),
+  shuffleRollingCategory: document.getElementById("shuffle-rolling-category"),
   ideaTitle: document.getElementById("idea-title"),
   ideaCategory: document.getElementById("idea-category"),
   ideaDescription: document.getElementById("idea-description"),
@@ -716,6 +719,38 @@ function openTechExplainer(tagName) {
   }
 }
 
+const TECH_ALIAS_GROUPS = {
+  js: "javascript",
+  javascript: "javascript",
+  ts: "typescript",
+  typescript: "typescript",
+  py: "python",
+  python: "python",
+  cpp: "c++",
+  "c++": "c++",
+  csharp: "c#",
+  "c#": "c#",
+  golang: "go",
+  go: "go",
+  rs: "rust",
+  rust: "rust",
+  tailwind: "tailwind css",
+  tailwindcss: "tailwind css",
+  "tailwind css": "tailwind css",
+  nextjs: "next.js",
+  "next.js": "next.js",
+  reactjs: "react",
+  react: "react",
+  nodejs: "node.js",
+  "node.js": "node.js",
+  html5: "html",
+  html: "html",
+  css3: "css",
+  css: "css",
+  "luau (roblox)": "luau",
+  luau: "luau"
+};
+
 function splitCommaList(rawText) {
   return (rawText || "")
     .split(",")
@@ -723,55 +758,95 @@ function splitCommaList(rawText) {
     .filter((part) => part.length > 0);
 }
 
-function mergeWithUserPriority(userItems, ideaItems) {
-  const seenLower = new Set();
-  const merged = [];
-
-  userItems.forEach((itemLabel) => {
-    const key = itemLabel.toLowerCase();
-    if (!seenLower.has(key)) {
-      seenLower.add(key);
-      merged.push(itemLabel);
+function extractStackMatchTokens(label) {
+  const cleaned = (label || "").trim().toLowerCase();
+  if (!cleaned) {
+    return [];
+  }
+  const tokens = new Set();
+  const addNormalized = (rawToken) => {
+    const trimmed = rawToken.trim();
+    if (!trimmed) {
+      return;
     }
-  });
+    tokens.add(trimmed);
+    if (TECH_ALIAS_GROUPS[trimmed]) {
+      tokens.add(TECH_ALIAS_GROUPS[trimmed]);
+    }
+  };
+
+  addNormalized(cleaned);
+  cleaned
+    .replace(/[()]/g, "/")
+    .split(/[\/,&]+/)
+    .forEach(addNormalized);
+
+  return [...tokens];
+}
+
+function appendNonDuplicateUserExtras(ideaItems, userItems) {
+  const existingTokens = new Set();
+  const merged = [];
+  const addedUserSet = new Set();
 
   ideaItems.forEach((itemLabel) => {
-    const key = itemLabel.toLowerCase();
-    if (!seenLower.has(key)) {
-      seenLower.add(key);
-      merged.push(itemLabel);
+    const trimmed = (itemLabel || "").trim();
+    if (!trimmed) {
+      return;
     }
+    const alreadyAdded = merged.some(
+      (existing) => existing.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (alreadyAdded) {
+      return;
+    }
+    merged.push(trimmed);
+    extractStackMatchTokens(trimmed).forEach((tok) => existingTokens.add(tok));
   });
 
-  return merged;
+  userItems.forEach((itemLabel) => {
+    const trimmed = (itemLabel || "").trim();
+    if (!trimmed) {
+      return;
+    }
+    const tokens = extractStackMatchTokens(trimmed);
+    if (tokens.some((tok) => existingTokens.has(tok))) {
+      return;
+    }
+    merged.push(trimmed);
+    addedUserSet.add(trimmed.toLowerCase());
+    tokens.forEach((tok) => existingTokens.add(tok));
+  });
+
+  return { merged, addedUserSet };
 }
 
 function getAdaptedIdeaStack(idea, profile) {
   const userLanguages = splitCommaList(profile.languagesText);
   const userSkills = splitCommaList(profile.skillsText);
-  const userLangSet = new Set(userLanguages.map((itemLabel) => itemLabel.toLowerCase()));
-  const userSkillSet = new Set(userSkills.map((itemLabel) => itemLabel.toLowerCase()));
+  const langMerge = appendNonDuplicateUserExtras(idea.languages || [], userLanguages);
+  const skillMerge = appendNonDuplicateUserExtras(idea.skills || [], userSkills);
 
   return {
-    languages: mergeWithUserPriority(userLanguages, idea.languages || []),
-    skills: mergeWithUserPriority(userSkills, idea.skills || []),
-    userLangSet,
-    userSkillSet
+    languages: langMerge.merged,
+    skills: skillMerge.merged,
+    addedUserLangSet: langMerge.addedUserSet,
+    addedUserSkillSet: skillMerge.addedUserSet
   };
 }
 
-function renderClickableTechStack(container, rawItems, isLanguage = false, userTagSet = new Set()) {
+function renderClickableTechStack(container, rawItems, isLanguage = false, addedUserTagSet = new Set()) {
   container.textContent = "";
   const uniqueTags = [...new Set(rawItems)];
   uniqueTags.forEach((tagLabel) => {
-    const isFromUser = userTagSet.has(tagLabel.toLowerCase());
+    const isAddedFromUser = addedUserTagSet.has(tagLabel.toLowerCase());
     const btn = document.createElement("button");
     btn.type = "button";
     const baseClass = isLanguage ? "tag-btn lang-tag-btn" : "tag-btn";
-    btn.className = isFromUser ? `${baseClass} is-user-tag` : baseClass;
-    btn.textContent = isFromUser ? `★ ${tagLabel}` : tagLabel;
-    btn.title = isFromUser
-      ? `${tagLabel} (ที่คุณเลือก — กดดูคำอธิบาย)`
+    btn.className = isAddedFromUser ? `${baseClass} is-user-tag` : baseClass;
+    btn.textContent = isAddedFromUser ? `★ ${tagLabel}` : tagLabel;
+    btn.title = isAddedFromUser
+      ? `${tagLabel} (เพิ่มจากที่คุณเลือก — กดดูคำอธิบาย)`
       : `คลิกเพื่อดูคำอธิบาย ${tagLabel}`;
     btn.addEventListener("click", () => openTechExplainer(tagLabel));
     container.appendChild(btn);
@@ -914,6 +989,10 @@ function renderProfileSection(state, forceOpen = false) {
     dom.toggleProfileBtn.hidden = true;
     dom.profileGateCard.hidden = false;
     dom.ideaCardSection.hidden = true;
+    if (dom.shuffleStage) {
+      dom.shuffleStage.hidden = true;
+    }
+    dom.ideaCardSection.classList.remove("is-shuffling");
     return;
   }
 
@@ -956,8 +1035,8 @@ function renderRecommendation(state, idea, reasonMode = "random") {
   dom.ideaReason.textContent = buildReasonText(idea, state, reasonMode);
   dom.ideaTime.textContent = timeSummary.headline;
   dom.ideaTimeReason.textContent = timeSummary.reason;
-  renderClickableTechStack(dom.ideaLanguages, adapted.languages, true, adapted.userLangSet);
-  renderClickableTechStack(dom.ideaSkills, adapted.skills, false, adapted.userSkillSet);
+  renderClickableTechStack(dom.ideaLanguages, adapted.languages, true, adapted.addedUserLangSet);
+  renderClickableTechStack(dom.ideaSkills, adapted.skills, false, adapted.addedUserSkillSet);
   dom.ideaProblem.textContent = idea.problem;
   dom.ideaGoal.textContent = idea.goal;
   dom.ideaDoneCriteria.textContent = idea.doneCriteria;
@@ -1304,33 +1383,38 @@ async function stopAmbientMusic() {
 const appState = loadState();
 let isShufflingIdea = false;
 
-function playRandomIdeaAnimation(finalIdea, reasonMode = "random") {
-  if (!finalIdea) {
-    renderRecommendation(appState, finalIdea, reasonMode);
-    return Promise.resolve();
+function setShuffleControlsDisabled(disabled) {
+  if (dom.startBtn) {
+    dom.startBtn.disabled = disabled;
   }
+  if (dom.randomBtn) {
+    dom.randomBtn.disabled = disabled;
+  }
+  if (dom.saveBtn) {
+    dom.saveBtn.disabled = disabled;
+  }
+  if (dom.copyIdeaBtn) {
+    dom.copyIdeaBtn.disabled = disabled;
+  }
+}
 
-  if (!dom.ideaCardSection) {
+function playRandomIdeaAnimation(finalIdea, reasonMode = "random") {
+  if (!finalIdea || !dom.ideaCardSection || !dom.shuffleStage) {
     renderRecommendation(appState, finalIdea, reasonMode);
     return Promise.resolve();
   }
 
   const previewPool = getStrictProfilePool(ALL_IDEAS, appState);
   const candidates = previewPool.length > 1 ? previewPool : ALL_IDEAS;
-  const stepDelays = [45, 55, 68, 82, 100, 125, 155, 190];
+  const stepDelays = [55, 65, 80, 95, 115, 140, 170, 210, 255];
 
   isShufflingIdea = true;
-  if (dom.randomBtn) {
-    dom.randomBtn.disabled = true;
-  }
-  if (dom.saveBtn) {
-    dom.saveBtn.disabled = true;
-  }
+  setShuffleControlsDisabled(true);
+  hideFeedback();
 
   dom.ideaCardSection.classList.remove("is-revealed");
+  dom.shuffleStage.hidden = false;
   dom.ideaCardSection.classList.add("is-shuffling");
-  renderRecommendation(appState, finalIdea, reasonMode);
-  dom.ideaReason.textContent = "กำลังสุ่มและจัดชุดไอเดียที่เหมาะกับคุณ...";
 
   return new Promise((resolve) => {
     let stepIndex = 0;
@@ -1338,14 +1422,14 @@ function playRandomIdeaAnimation(finalIdea, reasonMode = "random") {
     function runFrame() {
       if (stepIndex < stepDelays.length) {
         const sample = candidates[Math.floor(Math.random() * candidates.length)];
-        dom.ideaTitle.classList.add("is-rolling");
+        dom.shuffleRollingTitle.classList.add("is-rolling");
         window.setTimeout(() => {
           if (sample) {
-            dom.ideaTitle.textContent = sample.title;
-            dom.ideaCategory.textContent = CATEGORY_LABELS[sample.category] || sample.category;
+            dom.shuffleRollingTitle.textContent = sample.title;
+            dom.shuffleRollingCategory.textContent = CATEGORY_LABELS[sample.category] || sample.category;
           }
-          dom.ideaTitle.classList.remove("is-rolling");
-        }, 28);
+          dom.shuffleRollingTitle.classList.remove("is-rolling");
+        }, 32);
 
         const waitMs = stepDelays[stepIndex];
         stepIndex += 1;
@@ -1353,18 +1437,14 @@ function playRandomIdeaAnimation(finalIdea, reasonMode = "random") {
         return;
       }
 
-      dom.ideaTitle.classList.remove("is-rolling");
+      dom.shuffleRollingTitle.classList.remove("is-rolling");
+      dom.shuffleStage.hidden = true;
       dom.ideaCardSection.classList.remove("is-shuffling");
       renderRecommendation(appState, finalIdea, reasonMode);
       void dom.ideaCardSection.offsetWidth;
       dom.ideaCardSection.classList.add("is-revealed");
       isShufflingIdea = false;
-      if (dom.randomBtn) {
-        dom.randomBtn.disabled = false;
-      }
-      if (dom.saveBtn) {
-        dom.saveBtn.disabled = false;
-      }
+      setShuffleControlsDisabled(false);
       resolve();
     }
 
@@ -1553,8 +1633,9 @@ dom.profileForm.addEventListener("submit", (event) => {
   saveState(appState);
 
   renderProfileSection(appState, false);
-  playRandomIdeaAnimation(pickedIdea, "ranked");
-  showFeedback("บันทึกข้อมูลส่วนตัวและซิงก์ไอเดียให้ตรงกับสายงาน ทักษะ และเวลาของคุณเรียบร้อยแล้ว");
+  playRandomIdeaAnimation(pickedIdea, "ranked").then(() => {
+    showFeedback("บันทึกข้อมูลส่วนตัวและซิงก์ไอเดียให้ตรงกับสายงาน ทักษะ และเวลาของคุณเรียบร้อยแล้ว");
+  });
 });
 
 function buildEnglishCopyPrompt(idea, profile) {

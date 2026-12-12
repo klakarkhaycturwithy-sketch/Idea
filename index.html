@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=17" />
+  <link rel="stylesheet" href="style.css?v=18" />
 </head>
 <body>
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
@@ -263,6 +263,23 @@
       </section>
 
       <section id="idea-card-section" class="recommendation-card" hidden>
+        <div id="shuffle-stage" class="shuffle-stage" hidden aria-live="polite">
+          <div class="shuffle-orbit" aria-hidden="true">
+            <span class="shuffle-ring shuffle-ring-outer"></span>
+            <span class="shuffle-ring shuffle-ring-inner"></span>
+            <span class="shuffle-core-dot">✦</span>
+          </div>
+          <p class="shuffle-status">กำลังสุ่มและคัดสรรโปรเจกต์ที่ตรงกับข้อมูลของคุณ...</p>
+          <div class="shuffle-preview-slot">
+            <span id="shuffle-rolling-category" class="badge badge-category">กำลังสุ่ม</span>
+            <p id="shuffle-rolling-title" class="shuffle-rolling-title">กำลังค้นหาไอเดีย...</p>
+          </div>
+          <div class="shuffle-progress-track" aria-hidden="true">
+            <span class="shuffle-progress-bar"></span>
+          </div>
+          <p class="shuffle-subnote">ซ่อนรายละเอียดไว้ชั่วคราว — ข้อมูลทั้งหมดจะปรากฏเมื่อสุ่มได้โปรเจกต์แล้ว</p>
+        </div>
+
         <div class="idea-overview-box">
           <div class="rec-header">
             <div>
@@ -292,7 +309,7 @@
             <div class="meta-item meta-item-wide">
               <dt>ทักษะโปรแกรมและหัวข้อที่เกี่ยวข้อง (กดเพื่อดูคำอธิบาย)</dt>
               <dd id="idea-skills" class="tag-list"></dd>
-              <dd class="tag-legend">★ = ภาษา/ทักษะที่คุณเลือกไว้ (นำมาผูกใช้กับไอเดียนี้) · อื่น ๆ = ระบบแนะนำเพิ่มเติม</dd>
+              <dd class="tag-legend">แท็กปกติ = ของเดิมในไอเดีย · ★ = ภาษา/ทักษะที่คุณเลือกเพิ่มเข้ามา (ไม่ซ้ำของเดิม)</dd>
             </div>
           </dl>
 
@@ -436,7 +453,7 @@
     </div>
   </dialog>
 
-  <script src="ideas.js?v=17"></script>
-  <script src="script.js?v=17"></script>
+  <script src="ideas.js?v=18"></script>
+  <script src="script.js?v=18"></script>
 </body>
 </html>

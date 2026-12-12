@@ -626,30 +626,176 @@ body {
   transform: scale(0.996);
 }
 
-.recommendation-card.is-shuffling .idea-overview-box::after {
+.recommendation-card.is-shuffling .idea-overview-box,
+.recommendation-card.is-shuffling .spark-box {
+  display: none;
+}
+
+.recommendation-card.is-shuffling .action-bar {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.shuffle-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1rem;
+  min-height: 290px;
+  padding: 2rem 1.25rem;
+  border-radius: 14px;
+  border: 1px solid hsla(252, 82%, 70%, 0.35);
+  background: radial-gradient(circle at 50% 35%, hsla(252, 80%, 62%, 0.16), hsla(222, 32%, 11%, 0.92));
+  position: relative;
+  overflow: hidden;
+}
+
+.shuffle-stage[hidden] {
+  display: none;
+}
+
+.shuffle-stage::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
     110deg,
     transparent 20%,
-    hsla(212, 95%, 72%, 0.12) 48%,
-    hsla(156, 75%, 65%, 0.12) 54%,
+    hsla(212, 95%, 72%, 0.1) 48%,
+    hsla(156, 75%, 65%, 0.1) 54%,
     transparent 80%
   );
   transform: translateX(-100%);
-  animation: shimmerSweep 0.75s ease-in-out infinite;
+  animation: shimmerSweep 0.9s ease-in-out infinite;
   pointer-events: none;
 }
 
-#idea-title {
-  transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+.shuffle-orbit {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
 }
 
-#idea-title.is-rolling {
-  opacity: 0.42;
-  transform: translateY(-4px);
-  filter: blur(0.6px);
+.shuffle-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.shuffle-ring-outer {
+  border-top-color: hsl(212, 92%, 66%);
+  border-right-color: hsl(252, 82%, 69%);
+  animation: orbitSpin 0.95s linear infinite;
+}
+
+.shuffle-ring-inner {
+  inset: 10px;
+  border-bottom-color: hsl(156, 72%, 58%);
+  border-left-color: hsl(212, 92%, 66%);
+  animation: orbitSpinReverse 0.7s linear infinite;
+}
+
+.shuffle-core-dot {
+  font-size: 1.25rem;
+  color: hsl(212, 95%, 78%);
+  text-shadow: 0 0 14px hsla(212, 95%, 72%, 0.75);
+  animation: corePulse 0.9s ease-in-out infinite alternate;
+}
+
+.shuffle-status {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: hsl(212, 90%, 76%);
+  letter-spacing: 0.01em;
+}
+
+.shuffle-preview-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  max-width: 540px;
+  min-height: 4.5rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1px solid hsla(215, 25%, 36%, 0.55);
+  background: hsla(222, 34%, 10%, 0.78);
+}
+
+.shuffle-rolling-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  transition: opacity 0.12s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease;
+}
+
+.shuffle-rolling-title.is-rolling {
+  opacity: 0.36;
+  transform: translateY(-6px);
+  filter: blur(1px);
+}
+
+.shuffle-progress-track {
+  width: min(260px, 78%);
+  height: 5px;
+  border-radius: 999px;
+  background: hsla(220, 24%, 24%, 0.85);
+  overflow: hidden;
+}
+
+.shuffle-progress-bar {
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, hsl(212, 92%, 62%), hsl(252, 82%, 67%), hsl(156, 72%, 56%));
+  animation: shuffleBarSlide 0.85s ease-in-out infinite alternate;
+}
+
+.shuffle-subnote {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+@keyframes orbitSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitSpinReverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes corePulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes shuffleBarSlide {
+  0% {
+    transform: translateX(-20%);
+  }
+  100% {
+    transform: translateX(140%);
+  }
 }
 
 .recommendation-card.is-revealed {
@@ -704,7 +850,12 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .recommendation-card.is-revealed {
+  .recommendation-card.is-revealed,
+  .shuffle-ring-outer,
+  .shuffle-ring-inner,
+  .shuffle-core-dot,
+  .shuffle-progress-bar,
+  .shuffle-stage::after {
     animation: none;
   }
 }
