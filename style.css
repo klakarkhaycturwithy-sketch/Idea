@@ -437,6 +437,71 @@ body {
   margin-top: 8px;
 }
 
+.copy-ai-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.copy-ai-option {
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border: 1px solid hsla(215, 25%, 38%, 0.7);
+  background-color: hsla(222, 34%, 11%, 0.9);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.copy-ai-option:hover {
+  border-color: hsla(252, 82%, 72%, 0.85);
+  background-color: hsla(252, 80%, 62%, 0.22);
+  transform: translateY(-1px);
+}
+
+.copy-ai-option.is-profile-ai {
+  border-color: hsla(252, 82%, 70%, 0.78);
+  background-color: hsla(252, 80%, 62%, 0.18);
+  color: hsl(252, 92%, 86%);
+}
+
+.copy-ai-option.is-all-ai {
+  border-color: hsla(156, 70%, 52%, 0.75);
+  background-color: hsla(156, 70%, 42%, 0.16);
+  color: hsl(156, 82%, 78%);
+}
+
+.copy-custom-ai-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.copy-custom-ai-row input {
+  background-color: hsla(222, 34%, 8%, 0.9);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 8px 11px;
+  font-family: inherit;
+  font-size: 0.88rem;
+}
+
+.copy-selected-ai-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid hsla(252, 82%, 70%, 0.65);
+  background-color: hsla(252, 80%, 62%, 0.16);
+  color: hsl(252, 92%, 86%);
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+
 .idea-description {
   font-size: 1rem;
 }

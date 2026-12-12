@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=19" />
+  <link rel="stylesheet" href="style.css?v=20" />
 </head>
 <body>
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
@@ -458,12 +458,35 @@
   </dialog>
 
   <dialog id="copy-lang-dialog" class="confirm-dialog" aria-labelledby="copy-lang-title">
-    <h2 id="copy-lang-title">เลือกภาษาของ Prompt ที่ต้องการคัดลอก</h2>
-    <p>เลือกรูปแบบ Prompt สำหรับนำไปวางค้นคว้าหรือถาม AI ต่อ (ข้อมูลครบถ้วนทั้ง 2 ภาษา)</p>
-    <div class="copy-lang-actions">
-      <button id="copy-th-btn" type="button" class="btn btn-primary">คัดลอก Prompt ภาษาไทย (TH)</button>
-      <button id="copy-en-btn" type="button" class="btn btn-success">Copy English Prompt (EN)</button>
-      <button id="cancel-copy-btn" type="button" class="btn btn-secondary">ยกเลิก</button>
+    <div id="copy-ai-step">
+      <h2 id="copy-lang-title">1. เลือก AI ที่ต้องการนำ Prompt ไปใช้งาน</h2>
+      <p>เลือก AI หรือ Editor เพื่อปรับรูปแบบคำสั่งให้เหมาะกับเครื่องมือนั้น (จากนั้นค่อยเลือกภาษาไทยหรืออังกฤษ)</p>
+      <div id="copy-ai-options" class="copy-ai-options" role="group" aria-label="เลือก AI ปลายทาง"></div>
+      <div class="copy-custom-ai-row">
+        <input
+          id="copy-custom-ai-input"
+          type="text"
+          aria-label="พิมพ์ชื่อ AI อื่นเพิ่มเติม"
+          placeholder="หรือพิมพ์ชื่อ AI อื่น (เช่น DeepSeek, Trae)"
+        />
+        <button id="copy-custom-ai-next-btn" type="button" class="btn btn-secondary btn-sm">ใช้ตัวนี้</button>
+      </div>
+      <div class="dialog-actions">
+        <button id="cancel-copy-step1-btn" type="button" class="btn btn-secondary">ยกเลิก</button>
+      </div>
+    </div>
+
+    <div id="copy-lang-step" hidden>
+      <h2>2. เลือกภาษาของ Prompt ที่ต้องการคัดลอก</h2>
+      <p id="copy-selected-ai-label" class="copy-selected-ai-badge"></p>
+      <div class="copy-lang-actions">
+        <button id="copy-th-btn" type="button" class="btn btn-primary">คัดลอก Prompt ภาษาไทย (TH)</button>
+        <button id="copy-en-btn" type="button" class="btn btn-success">Copy English Prompt (EN)</button>
+      </div>
+      <div class="dialog-actions">
+        <button id="back-copy-ai-btn" type="button" class="btn btn-secondary">← เปลี่ยนตัว AI</button>
+        <button id="cancel-copy-btn" type="button" class="btn btn-secondary">ยกเลิก</button>
+      </div>
     </div>
   </dialog>
 
@@ -476,7 +499,7 @@
     </div>
   </dialog>
 
-  <script src="ideas.js?v=19"></script>
-  <script src="script.js?v=19"></script>
+  <script src="ideas.js?v=20"></script>
+  <script src="script.js?v=20"></script>
 </body>
 </html>

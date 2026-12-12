@@ -476,6 +476,14 @@ const dom = {
   saveAndRandomBtn: document.getElementById("save-and-random-btn"),
   confirmRandomBtn: document.getElementById("confirm-random-btn"),
   copyLangDialog: document.getElementById("copy-lang-dialog"),
+  copyAiStep: document.getElementById("copy-ai-step"),
+  copyAiOptions: document.getElementById("copy-ai-options"),
+  copyCustomAiInput: document.getElementById("copy-custom-ai-input"),
+  copyCustomAiNextBtn: document.getElementById("copy-custom-ai-next-btn"),
+  cancelCopyStep1Btn: document.getElementById("cancel-copy-step1-btn"),
+  copyLangStep: document.getElementById("copy-lang-step"),
+  copySelectedAiLabel: document.getElementById("copy-selected-ai-label"),
+  backCopyAiBtn: document.getElementById("back-copy-ai-btn"),
   copyThBtn: document.getElementById("copy-th-btn"),
   copyEnBtn: document.getElementById("copy-en-btn"),
   cancelCopyBtn: document.getElementById("cancel-copy-btn")
@@ -1717,6 +1725,31 @@ dom.profileForm.addEventListener("submit", (event) => {
   });
 });
 
+const DEFAULT_AI_TOOL_PRESETS = [
+  "Antigravity",
+  "Codex",
+  "VS Code",
+  "Claude Code",
+  "Cursor",
+  "GitHub Copilot",
+  "Windsurf",
+  "ChatGPT",
+  "Gemini",
+  "Claude"
+];
+
+let selectedCopyAiTarget = "__all__";
+
+function resolveTargetAiToolsText(profile, targetAi) {
+  if (targetAi === "__general__") {
+    return "";
+  }
+  if (!targetAi || targetAi === "__all__") {
+    return profile.aiToolsText || "";
+  }
+  return targetAi;
+}
+
 function buildAiToolSectionLines(aiToolsText, lang) {
   const chosenTools = splitCommaList(aiToolsText);
   if (chosenTools.length === 0) {
@@ -1750,7 +1783,7 @@ function buildAiToolSectionLines(aiToolsText, lang) {
   return lines;
 }
 
-function buildEnglishCopyPrompt(idea, profile) {
+function buildEnglishCopyPrompt(idea, profile, targetAi = "") {
   const adapted = getAdaptedIdeaStack(idea, profile);
   const allStack = [...new Set([...adapted.languages, ...adapted.skills])];
   const langText = adapted.languages.join(", ");
@@ -1761,12 +1794,13 @@ function buildEnglishCopyPrompt(idea, profile) {
       : TRACK_LABELS[profile.track] || "General Software Engineering";
   const levelLabel = LEVEL_LABELS[profile.level] || "Developer";
   const unitLabel = profile.timeUnit === "week" ? "hours/week" : "hours/day";
-  const aiToolsLine = profile.aiToolsText ? `- AI & Coding Tools Used: ${profile.aiToolsText}` : "";
+  const activeAiTools = resolveTargetAiToolsText(profile, targetAi);
+  const aiToolsLine = activeAiTools ? `- Target AI / Coding Tool: ${activeAiTools}` : "";
   const personalNoteLine = profile.personalNote ? `- Additional personal notes: ${profile.personalNote}` : "";
   const techLines = allStack.map((tag) => `  - ${tag}`);
-  const aiToolSection = buildAiToolSectionLines(profile.aiToolsText, "en");
-  const environmentIntro = profile.aiToolsText
-    ? ` Tailor your workflow, instructions, and verification steps for my tool stack: ${profile.aiToolsText}.`
+  const aiToolSection = buildAiToolSectionLines(activeAiTools, "en");
+  const environmentIntro = activeAiTools
+    ? ` Tailor your workflow, instructions, and verification steps specifically for: ${activeAiTools}.`
     : "";
 
   return [
@@ -1809,9 +1843,9 @@ function buildEnglishCopyPrompt(idea, profile) {
     .join("\n");
 }
 
-function buildIdeaCopyText(idea, profile, lang = "th") {
+function buildIdeaCopyText(idea, profile, lang = "th", targetAi = "") {
   if (lang === "en") {
-    return buildEnglishCopyPrompt(idea, profile);
+    return buildEnglishCopyPrompt(idea, profile, targetAi);
   }
   const timeSummary = buildTimeSummary(idea, profile);
   const adapted = getAdaptedIdeaStack(idea, profile);
@@ -1824,15 +1858,16 @@ function buildIdeaCopyText(idea, profile, lang = "th") {
       : TRACK_LABELS[profile.track] || "ทั่วไป";
   const levelLabel = LEVEL_LABELS[profile.level] || "ไม่ระบุ";
   const unitLabel = profile.timeUnit === "week" ? "ชั่วโมง/สัปดาห์" : "ชั่วโมง/วัน";
-  const aiToolsLine = profile.aiToolsText ? `- AI / เครื่องมือเขียนโค้ดที่ใช้ร่วมด้วย: ${profile.aiToolsText}` : "";
+  const activeAiTools = resolveTargetAiToolsText(profile, targetAi);
+  const aiToolsLine = activeAiTools ? `- AI / เครื่องมือปลายทางที่ใช้งานรอบนี้: ${activeAiTools}` : "";
   const personalNoteLine = profile.personalNote ? `- หมายเหตุเพิ่มเติมของผม: ${profile.personalNote}` : "";
   const techGlossaryLines = allStack.map((tag) => {
     const entry = getGlossaryEntry(tag);
     return `  - ${tag}: ${entry.what}`;
   });
-  const aiToolSection = buildAiToolSectionLines(profile.aiToolsText, "th");
-  const environmentIntro = profile.aiToolsText
-    ? ` โดยช่วยปรับวิธีสอน ลำดับการทำงาน และคำสั่งตรวจสอบให้เหมาะกับการใช้งานร่วมกับ ${profile.aiToolsText} ของผมด้วย`
+  const aiToolSection = buildAiToolSectionLines(activeAiTools, "th");
+  const environmentIntro = activeAiTools
+    ? ` โดยช่วยปรับวิธีสอน ลำดับการทำงาน และคำสั่งตรวจสอบให้เหมาะกับการใช้งานบน ${activeAiTools} โดยเฉพาะ`
     : "";
 
   return [
@@ -1901,23 +1936,91 @@ async function copyTextToClipboard(text) {
   return copied;
 }
 
+function createCopyAiButton(label, targetValue, extraClass = "") {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = extraClass ? `copy-ai-option ${extraClass}` : "copy-ai-option";
+  btn.textContent = label;
+  btn.dataset.aiTarget = targetValue;
+  btn.addEventListener("click", () => showCopyLangStep(targetValue, label));
+  return btn;
+}
+
+function renderCopyAiOptions() {
+  if (!dom.copyAiOptions) {
+    return;
+  }
+  dom.copyAiOptions.textContent = "";
+  const profileTools = splitCommaList(appState.profile.aiToolsText);
+  const profileLower = new Set(profileTools.map((entry) => entry.toLowerCase()));
+
+  if (profileTools.length > 1) {
+    dom.copyAiOptions.appendChild(
+      createCopyAiButton(`ใช้ร่วมกันทุกตัว (${profileTools.length} ตัว)`, "__all__", "is-all-ai")
+    );
+  }
+
+  profileTools.forEach((toolName) => {
+    dom.copyAiOptions.appendChild(createCopyAiButton(`★ ${toolName}`, toolName, "is-profile-ai"));
+  });
+
+  DEFAULT_AI_TOOL_PRESETS.forEach((presetName) => {
+    if (!profileLower.has(presetName.toLowerCase())) {
+      dom.copyAiOptions.appendChild(createCopyAiButton(presetName, presetName));
+    }
+  });
+
+  dom.copyAiOptions.appendChild(createCopyAiButton("ทั่วไป (ไม่ระบุ AI)", "__general__"));
+}
+
+function showCopyAiStep() {
+  renderCopyAiOptions();
+  if (dom.copyCustomAiInput) {
+    dom.copyCustomAiInput.value = "";
+  }
+  if (dom.copyAiStep) {
+    dom.copyAiStep.hidden = false;
+  }
+  if (dom.copyLangStep) {
+    dom.copyLangStep.hidden = true;
+  }
+}
+
+function showCopyLangStep(targetValue, displayLabel) {
+  selectedCopyAiTarget = targetValue;
+  const resolvedText = resolveTargetAiToolsText(appState.profile, targetValue);
+  if (dom.copySelectedAiLabel) {
+    dom.copySelectedAiLabel.textContent = resolvedText
+      ? `เป้าหมาย Prompt: ${resolvedText}`
+      : `เป้าหมาย Prompt: ${displayLabel || "ทั่วไป (ไม่ระบุ AI)"}`;
+  }
+  if (dom.copyAiStep) {
+    dom.copyAiStep.hidden = true;
+  }
+  if (dom.copyLangStep) {
+    dom.copyLangStep.hidden = false;
+  }
+}
+
 async function executeCopyPrompt(lang) {
   const currentIdea = findIdeaById(appState.currentRecommendationId);
   if (!currentIdea) {
     return;
   }
-  const briefText = buildIdeaCopyText(currentIdea, appState.profile, lang);
+  const briefText = buildIdeaCopyText(currentIdea, appState.profile, lang, selectedCopyAiTarget);
   const success = await copyTextToClipboard(briefText);
   if (dom.copyLangDialog && dom.copyLangDialog.open) {
     dom.copyLangDialog.close();
   }
   if (success) {
+    const resolvedTarget = resolveTargetAiToolsText(appState.profile, selectedCopyAiTarget);
+    const targetSuffix = resolvedTarget ? ` (สำหรับ ${resolvedTarget})` : "";
     const originalLabel = "คัดลอกเป็น Prompt (นำไปวางค้นคว้าหรือถาม AI ต่อได้เลย)";
     dom.copyIdeaBtn.textContent = lang === "en" ? "คัดลอก English Prompt แล้ว!" : "คัดลอก Prompt ภาษาไทยแล้ว!";
     showFeedback(
       lang === "en"
-        ? "คัดลอก Prompt ภาษาอังกฤษแบบละเอียดลงคลิปบอร์ดแล้ว — นำไปวางถาม AI ต่อได้เลย"
-        : "คัดลอก Prompt ภาษาไทยแบบละเอียดลงคลิปบอร์ดแล้ว — นำไปวางถาม AI ต่อได้เลย"
+        ? `คัดลอก Prompt ภาษาอังกฤษ${targetSuffix} ลงคลิปบอร์ดแล้ว — นำไปวางใช้งานได้เลย`
+        : `คัดลอก Prompt ภาษาไทย${targetSuffix} ลงคลิปบอร์ดแล้ว — นำไปวางใช้งานได้เลย`
     );
     window.setTimeout(() => {
       dom.copyIdeaBtn.textContent = originalLabel;
@@ -1933,11 +2036,37 @@ dom.copyIdeaBtn.addEventListener("click", () => {
     return;
   }
   if (dom.copyLangDialog && typeof dom.copyLangDialog.showModal === "function") {
+    showCopyAiStep();
     dom.copyLangDialog.showModal();
     return;
   }
   executeCopyPrompt("th");
 });
+
+if (dom.copyCustomAiNextBtn) {
+  dom.copyCustomAiNextBtn.addEventListener("click", () => {
+    const customName = dom.copyCustomAiInput ? dom.copyCustomAiInput.value.trim() : "";
+    if (!customName) {
+      if (dom.copyCustomAiInput) {
+        dom.copyCustomAiInput.focus();
+      }
+      return;
+    }
+    showCopyLangStep(customName, customName);
+  });
+}
+
+if (dom.cancelCopyStep1Btn) {
+  dom.cancelCopyStep1Btn.addEventListener("click", () => {
+    if (dom.copyLangDialog) {
+      dom.copyLangDialog.close();
+    }
+  });
+}
+
+if (dom.backCopyAiBtn) {
+  dom.backCopyAiBtn.addEventListener("click", () => showCopyAiStep());
+}
 
 dom.copyThBtn.addEventListener("click", () => executeCopyPrompt("th"));
 dom.copyEnBtn.addEventListener("click", () => executeCopyPrompt("en"));
