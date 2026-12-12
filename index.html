@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body>
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
@@ -197,42 +197,44 @@
       </section>
 
       <section id="idea-card-section" class="recommendation-card" hidden>
-        <div class="rec-header">
-          <div>
-            <p class="section-eyebrow">โปรเจกต์ที่ NextCode ซิงก์ข้อมูลและแนะนำให้คุณ</p>
-            <h2 id="idea-title">กำลังสุ่มไอเดีย...</h2>
-          </div>
-          <span id="idea-category" class="badge badge-category">เว็บ</span>
-        </div>
-
-        <p id="idea-description" class="idea-description"></p>
-
-        <div class="reason-box">
-          <strong>ทำไมจึงเลือกไอเดียนี้ให้คุณ:</strong>
-          <span id="idea-reason"></span>
-        </div>
-
-        <dl class="meta-grid">
-          <div class="meta-item meta-item-wide">
-            <dt>เวลาโดยประมาณและเหตุผลเทียบกับเวลาของคุณ</dt>
-            <dd id="idea-time" class="time-headline"></dd>
-            <dd id="idea-time-reason" class="time-reason-text"></dd>
-          </div>
-          <div class="meta-item meta-item-wide">
-            <dt>ภาษาโปรแกรม ทักษะ และหัวข้อที่ใช้ (กดแต่ละแท็กเพื่อดูคำอธิบาย)</dt>
-            <dd id="idea-tech-stack" class="tag-list"></dd>
-          </div>
-        </dl>
-
-        <div class="detail-grid">
-          <div class="detail-block">
-            <h3>ปัญหาหรือประโยชน์ที่ได้</h3>
-            <p id="idea-problem"></p>
+        <div class="idea-overview-box">
+          <div class="rec-header">
+            <div>
+              <p class="section-eyebrow">โปรเจกต์ที่ NextCode ซิงก์ข้อมูลและแนะนำให้คุณ</p>
+              <h2 id="idea-title">กำลังสุ่มไอเดีย...</h2>
+            </div>
+            <span id="idea-category" class="badge badge-category">เว็บ</span>
           </div>
 
-          <div class="detail-block">
-            <h3>เป้าหมายของโปรเจกต์</h3>
-            <p id="idea-goal"></p>
+          <p id="idea-description" class="idea-description"></p>
+
+          <div class="reason-box">
+            <strong>ทำไมจึงเลือกไอเดียนี้ให้คุณ:</strong>
+            <span id="idea-reason"></span>
+          </div>
+
+          <dl class="meta-grid">
+            <div class="meta-item meta-item-wide">
+              <dt>เวลาโดยประมาณและเหตุผลเทียบกับเวลาของคุณ</dt>
+              <dd id="idea-time" class="time-headline"></dd>
+              <dd id="idea-time-reason" class="time-reason-text"></dd>
+            </div>
+            <div class="meta-item meta-item-wide">
+              <dt>ภาษาโปรแกรม ทักษะ และหัวข้อที่ใช้ (กดแต่ละแท็กเพื่อดูคำอธิบาย)</dt>
+              <dd id="idea-tech-stack" class="tag-list"></dd>
+            </div>
+          </dl>
+
+          <div class="detail-grid">
+            <div class="detail-block">
+              <h3>ปัญหาหรือประโยชน์ที่ได้</h3>
+              <p id="idea-problem"></p>
+            </div>
+
+            <div class="detail-block">
+              <h3>เป้าหมายของโปรเจกต์</h3>
+              <p id="idea-goal"></p>
+            </div>
           </div>
         </div>
 
@@ -353,7 +355,7 @@
     </div>
   </dialog>
 
-  <script src="ideas.js?v=13"></script>
-  <script src="script.js?v=13"></script>
+  <script src="ideas.js?v=14"></script>
+  <script src="script.js?v=14"></script>
 </body>
 </html>
