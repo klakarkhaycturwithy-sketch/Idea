@@ -399,7 +399,6 @@ const ALL_IDEAS = Array.isArray(window.NEXTCODE_IDEAS) ? window.NEXTCODE_IDEAS :
 const dom = {
   starCanvas: document.getElementById("starfield-canvas"),
   cursorGlow: document.getElementById("cursor-glow"),
-  musicToggleBtn: document.getElementById("music-toggle-btn"),
   offlineBadge: document.getElementById("offline-badge"),
   installAppBtn: document.getElementById("install-app-btn"),
   tabDiscover: document.getElementById("tab-discover"),
@@ -501,8 +500,7 @@ function createInitialState() {
     skippedIds: [],
     savedIds: [],
     seenIds: [],
-    currentRecommendationId: null,
-    musicMuted: false
+    currentRecommendationId: null
   };
 }
 
@@ -525,8 +523,7 @@ function loadState() {
       skippedIds: Array.isArray(parsed.skippedIds) ? parsed.skippedIds : [],
       savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
       seenIds: Array.isArray(parsed.seenIds) ? parsed.seenIds : [],
-      currentRecommendationId: parsed.currentRecommendationId || null,
-      musicMuted: Boolean(parsed.musicMuted)
+      currentRecommendationId: parsed.currentRecommendationId || null
     };
   } catch {
     return createInitialState();
@@ -1361,110 +1358,6 @@ function initCursorGlow() {
   });
 }
 
-/* ==================== SOFT AMBIENT MUSIC (WEB AUDIO API) ==================== */
-const ambientAudio = {
-  ctx: null,
-  masterGain: null,
-  timerId: null,
-  isPlaying: false,
-  noteIndex: 0,
-  chords: [
-    [261.63, 329.63, 392.0],
-    [220.0, 261.63, 329.63],
-    [174.61, 220.0, 261.63],
-    [196.0, 246.94, 293.66]
-  ]
-};
-
-function updateMusicButton() {
-  if (!dom.musicToggleBtn) {
-    return;
-  }
-  const active = ambientAudio.isPlaying && !appState.musicMuted;
-  dom.musicToggleBtn.textContent = active ? "เพลง: เปิด" : "เพลง: ปิด";
-  dom.musicToggleBtn.setAttribute("aria-pressed", String(active));
-}
-
-function playSoftChord(frequencies) {
-  if (!ambientAudio.ctx || !ambientAudio.masterGain || ambientAudio.ctx.state !== "running") {
-    return;
-  }
-  const now = ambientAudio.ctx.currentTime;
-  frequencies.forEach((freq, idx) => {
-    const osc = ambientAudio.ctx.createOscillator();
-    const noteGain = ambientAudio.ctx.createGain();
-    osc.type = idx === 0 ? "triangle" : "sine";
-    osc.frequency.setValueAtTime(freq, now);
-
-    noteGain.gain.setValueAtTime(0.0001, now);
-    noteGain.gain.linearRampToValueAtTime(idx === 0 ? 0.22 : 0.14, now + 0.7);
-    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
-
-    osc.connect(noteGain);
-    noteGain.connect(ambientAudio.masterGain);
-    osc.start(now);
-    osc.stop(now + 3.3);
-  });
-}
-
-async function startAmbientMusic() {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) {
-    return;
-  }
-  if (!ambientAudio.ctx) {
-    ambientAudio.ctx = new AudioCtx();
-    ambientAudio.masterGain = ambientAudio.ctx.createGain();
-    ambientAudio.masterGain.gain.value = 0.22;
-    ambientAudio.masterGain.connect(ambientAudio.ctx.destination);
-  }
-  if (ambientAudio.ctx.state === "suspended") {
-    try {
-      await ambientAudio.ctx.resume();
-    } catch {
-      return;
-    }
-  }
-
-  ambientAudio.masterGain.gain.setValueAtTime(0.22, ambientAudio.ctx.currentTime);
-  if (ambientAudio.timerId) {
-    clearInterval(ambientAudio.timerId);
-  }
-
-  ambientAudio.isPlaying = true;
-  playSoftChord(ambientAudio.chords[ambientAudio.noteIndex % ambientAudio.chords.length]);
-  ambientAudio.noteIndex += 1;
-
-  ambientAudio.timerId = window.setInterval(() => {
-    if (!ambientAudio.isPlaying || appState.musicMuted) {
-      return;
-    }
-    playSoftChord(ambientAudio.chords[ambientAudio.noteIndex % ambientAudio.chords.length]);
-    ambientAudio.noteIndex += 1;
-  }, 3000);
-
-  updateMusicButton();
-}
-
-async function stopAmbientMusic() {
-  ambientAudio.isPlaying = false;
-  if (ambientAudio.timerId) {
-    clearInterval(ambientAudio.timerId);
-    ambientAudio.timerId = null;
-  }
-  if (ambientAudio.ctx && ambientAudio.masterGain) {
-    ambientAudio.masterGain.gain.setValueAtTime(0, ambientAudio.ctx.currentTime);
-    if (ambientAudio.ctx.state === "running") {
-      try {
-        await ambientAudio.ctx.suspend();
-      } catch {
-        // ignore suspend errors
-      }
-    }
-  }
-  updateMusicButton();
-}
-
 /* ==================== APP INIT & EVENTS ==================== */
 const appState = loadState();
 let isShufflingIdea = false;
@@ -1574,7 +1467,6 @@ function syncOfflineStatus() {
 }
 
   renderHistory(appState);
-  updateMusicButton();
   syncOfflineStatus();
   window.addEventListener("online", syncOfflineStatus);
   window.addEventListener("offline", syncOfflineStatus);
@@ -1589,24 +1481,9 @@ function syncOfflineStatus() {
 dom.tabDiscover.addEventListener("click", () => switchTab("discover"));
 dom.tabHistory.addEventListener("click", () => switchTab("history"));
 
-dom.musicToggleBtn.addEventListener("click", async () => {
-  if (ambientAudio.isPlaying && !appState.musicMuted) {
-    appState.musicMuted = true;
-    saveState(appState);
-    await stopAmbientMusic();
-    return;
-  }
-  appState.musicMuted = false;
-  saveState(appState);
-  await startAmbientMusic();
-});
-
-dom.acceptDisclaimerBtn.addEventListener("click", async () => {
+dom.acceptDisclaimerBtn.addEventListener("click", () => {
   if (dom.welcomeDialog) {
     dom.welcomeDialog.close();
-  }
-  if (!appState.musicMuted) {
-    await startAmbientMusic();
   }
 });
 
