@@ -1,10 +1,10 @@
-const CACHE_NAME = "nextcode-pwa-v22";
+const CACHE_NAME = "nextcode-pwa-v23";
 const APP_SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=22",
-  "./ideas.js?v=22",
-  "./script.js?v=22",
+  "./style.css?v=23",
+  "./ideas.js?v=23",
+  "./script.js?v=23",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
